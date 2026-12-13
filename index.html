@@ -1,14 +1,466 @@
 <!doctype html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0f172a" />
-    <title>wrkt</title>
-  </head>
-  <body>
-    <main>
-      <h1>wrkt</h1>
-    </main>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1419">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Трекер А/Б · L5–S1</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1419; --surface: #182028; --raised: #202a34; --border: #2a3642;
+      --text: #edf2f7; --muted: #94a3b8; --accent: #2dd4bf;
+      --accent-bg: rgba(45,212,191,.14); --amber: #f59e0b; --red: #f43f5e;
+      --green: #22c55e; --nav: 66px; --safe: env(safe-area-inset-bottom,0px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: #090d11; color: var(--text); font: 15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    button,input,select,textarea { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    #app { position: relative; max-width: 480px; min-height: 100vh; margin: auto; padding-bottom: calc(var(--nav) + var(--safe) + 22px); background: var(--bg); box-shadow: 0 0 40px #0009; }
+    header { display:flex; align-items:center; justify-content:space-between; padding:14px 16px 10px; border-bottom:1px solid var(--border); }
+    h1 { margin:0; font-size:17px; }
+    h2 { margin:0; font-size:16px; }
+    h3 { margin:14px 2px 8px; font-size:15px; }
+    .badge,.tag,.slot { display:inline-block; border-radius:999px; padding:3px 8px; font-size:11px; font-weight:700; }
+    .badge { color:var(--accent); background:var(--accent-bg); }
+    .slot { color:var(--accent); background:var(--raised); border:1px solid #2dd4bf40; white-space:nowrap; }
+    .muted,.sub { color:var(--muted); font-size:12px; }
+    .top-actions { display:flex; gap:7px; }
+    .button,.choice,.nav button,.pill,.tiny,.set-done { border:1px solid var(--border); background:var(--raised); border-radius:11px; }
+    .button { padding:8px 11px; font-size:13px; font-weight:650; }
+    .button.on,.choice.selected,.pill.selected { border-color:var(--accent); color:var(--accent); background:var(--accent-bg); }
+    .choice.selected-amber { border-color:var(--amber); color:var(--amber); background:#f59e0b26; }
+    .choice.selected-red { border-color:var(--red); color:var(--red); background:#f43f5e26; }
+    .view { display:none; padding:14px; }
+    .view.active { display:block; }
+    .card,.exercise { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; margin-bottom:12px; }
+    .card-head,.row { display:flex; align-items:center; justify-content:space-between; gap:9px; }
+    .card-head { margin-bottom:10px; }
+    .choice-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:10px 0; }
+    .choice { width:100%; padding:11px 10px; text-align:left; }
+    .choice.center { text-align:center; }
+    .choice strong,.choice small { display:block; }
+    .choice small { margin-top:3px; color:var(--muted); font-size:11px; }
+    .three { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .banner { margin-top:9px; padding:11px; border:1px solid #f59e0b66; border-radius:12px; color:#fde68a; background:#f59e0b26; font-size:13px; }
+    .banner.red { border-color:#f43f5e77; color:#fecdd3; background:#f43f5e26; }
+    .banner.teal { border-color:#2dd4bf66; color:#ccfbf1; background:var(--accent-bg); }
+    .primary,.secondary { width:100%; padding:13px; border:0; border-radius:13px; font-weight:800; }
+    .primary { color:#062825; background:var(--accent); margin:4px 0 8px; }
+    .secondary { color:var(--text); background:var(--raised); border:1px solid var(--border); }
+    .input,select,textarea { width:100%; padding:9px 10px; color:var(--text); background:var(--raised); border:1px solid var(--border); border-radius:10px; }
+    input[type=time] { width:auto; font-weight:700; }
+    .calc-row { display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; }
+    .calc-row:last-child { border:0; }
+    .calc-row strong { color:var(--accent); white-space:nowrap; }
+    .sticky { display:none; position:sticky; top:0; z-index:20; padding:10px 14px; background:#0f1419f5; border-bottom:1px solid var(--border); backdrop-filter:blur(10px); }
+    .sticky.show { display:block; }
+    .timer-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:9px; }
+    .timer-readout { font-size:22px; font-weight:850; font-variant-numeric:tabular-nums; }
+    .timer-play { width:38px; height:38px; border:0; border-radius:12px; color:#062825; background:var(--accent); font-weight:900; }
+    .stages { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
+    .stage { padding:6px 2px; text-align:center; border:1px solid var(--border); border-radius:9px; background:var(--surface); font-size:10px; cursor:pointer; }
+    .stage.active { border-color:var(--accent); background:var(--accent-bg); color:var(--accent); }
+    .stage small { display:block; color:var(--muted); }
+    .pair-title { display:flex; justify-content:space-between; align-items:center; margin:16px 2px 8px; font-weight:800; }
+    .exercise { padding:12px; margin-bottom:10px; }
+    .exercise-title { font-weight:750; }
+    .exercise-hint { margin:5px 0 8px; color:var(--muted); font-size:12px; }
+    .variants { display:flex; flex-wrap:wrap; gap:5px; margin:8px 0; }
+    .pill { padding:5px 8px; color:var(--muted); font-size:11px; }
+    .sets { width:100%; border-collapse:collapse; text-align:center; }
+    .sets th { color:var(--muted); font-size:10px; font-weight:600; }
+    .sets td { padding:4px 2px; }
+    .sets input { width:100%; min-width:35px; padding:7px 2px; border:1px solid var(--border); border-radius:7px; color:var(--text); background:var(--raised); text-align:center; font-size:14px; }
+    .set-done { width:34px; height:34px; }
+    .set-done.done { border-color:var(--accent); background:var(--accent); color:#062825; }
+    .timer-large { margin:12px 0; text-align:center; font-size:44px; font-weight:850; font-variant-numeric:tabular-nums; }
+    .phase { padding:10px; border-radius:11px; text-align:center; font-weight:800; background:var(--accent-bg); color:var(--accent); }
+    .rest-bar { position:fixed; z-index:25; left:50%; bottom:calc(var(--nav) + var(--safe) + 6px); transform:translateX(-50%); display:none; align-items:center; justify-content:space-between; gap:5px; width:calc(100% - 20px); max-width:460px; padding:8px; border:1px solid var(--accent); border-radius:13px; background:#1b2631; box-shadow:0 8px 24px #0008; }
+    .rest-bar.visible { display:flex; }
+    .rest-controls { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:4px; }
+    .rest-controls button { padding:5px 7px; border:1px solid var(--border); border-radius:7px; background:var(--surface); font-size:11px; }
+    .rest-count { min-width:48px; color:var(--accent); font-weight:800; font-variant-numeric:tabular-nums; }
+    .breath { width:145px; height:145px; margin:15px auto; display:grid; place-content:center; border:2px solid var(--accent); border-radius:50%; background:var(--accent-bg); text-align:center; transition:transform .3s linear; }
+    .warm { padding:11px; margin:8px 0; border:1px solid var(--border); border-radius:12px; }
+    .warm input { width:20px; height:20px; accent-color:var(--accent); vertical-align:middle; }
+    .history-card { padding:12px; margin-bottom:10px; background:var(--surface); border:1px solid var(--border); border-radius:14px; }
+    .tag { margin:2px; background:var(--raised); color:var(--muted); }
+    .nav { position:fixed; z-index:30; bottom:0; left:50%; transform:translateX(-50%); display:grid; grid-template-columns:repeat(4,1fr); width:100%; max-width:480px; height:calc(var(--nav) + var(--safe)); padding-bottom:var(--safe); border-top:1px solid var(--border); background:#0f1419fa; }
+    .nav button { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:2px; border:0; border-radius:0; background:transparent; color:var(--muted); font-size:11px; }
+    .nav button.active { color:var(--accent); }
+    .nav i { font-style:normal; font-size:18px; }
+    .toast { position:fixed; z-index:50; top:15px; left:50%; transform:translateX(-50%); display:none; max-width:90%; padding:10px 14px; background:#1e293b; border:1px solid var(--accent); border-radius:11px; text-align:center; }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; } }
+  </style>
+</head>
+<body>
+<main id="app">
+  <header>
+    <h1>Трекер А/Б <span class="badge">L5–S1</span></h1>
+    <div class="top-actions"><button id="sound" class="button on" type="button" onclick="toggleSound()">🔊 Звук</button></div>
+  </header>
+  <section id="sticky" class="sticky">
+    <div class="timer-head">
+      <div class="row"><button id="play" class="timer-play" type="button" onclick="toggleTimer()">▶</button><div><div id="elapsed" class="timer-readout">00:00</div><div class="muted">Лимит: <span id="limit">65</span> мин</div></div></div>
+      <div style="text-align:right"><div id="finish" class="sub">Финиш ~—:—</div><span id="pace" class="badge">В графике</span></div>
+    </div>
+    <div id="stages" class="stages"></div>
+  </section>
+
+  <section id="start" class="view active">
+    <div class="card">
+      <div class="card-head"><div><h2>Выбор тренировки</h2><div id="recommend" class="sub">Рекомендуется: Тренировка А</div></div></div>
+      <div class="choice-grid">
+        <button id="type-A" class="choice" type="button" onclick="choose('type','A')"><strong>Тренировка А</strong><small>Сплит · Жим 30° · Тяга · Задняя цепь · Кор</small></button>
+        <button id="type-B" class="choice" type="button" onclick="choose('type','B')"><strong>Тренировка Б</strong><small>Step/Squat · Верхний блок · Плечи · Фермер</small></button>
+      </div>
+      <div class="sub">Режим дня и тайминг</div>
+      <div class="choice-grid">
+        <button id="mode-weekday" class="choice" type="button" onclick="choose('mode','weekday')"><strong>🌙 Будни (вечер)</strong><small>Зона 2 · 20 мин + дыхание · 5 мин · ~65 мин</small></button>
+        <button id="mode-weekend" class="choice" type="button" onclick="choose('mode','weekend')"><strong>☀️ Выходной (день)</strong><small>Интервалы · 12–15 мин + дыхание · 3 мин · ~58 мин</small></button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h2>Светофор спины L5–S1</h2><div class="sub">Оцените ощущения перед тренировкой</div></div></div>
+      <div class="choice-grid three">
+        <button id="back-green" class="choice center" type="button" onclick="choose('back','green')"><strong>🟢</strong><small>Спокойна</small></button>
+        <button id="back-yellow" class="choice center" type="button" onclick="choose('back','yellow')"><strong>🟡</strong><small>Усталость</small></button>
+        <button id="back-red" class="choice center" type="button" onclick="choose('back','red')"><strong>🔴</strong><small>Боль / спазм</small></button>
+      </div>
+      <div id="back-banner"></div>
+    </div>
+    <button id="start-workout" class="primary" type="button" onclick="startWorkout()">Начать тренировку</button>
+    <button id="reset-draft" class="secondary" type="button" style="display:none" onclick="if(confirm('Удалить незавершенную тренировку?')) resetDraft()">Сбросить черновик</button>
+    <div class="card">
+      <div class="card-head"><div><h2>Калькулятор вечернего тайминга</h2><div class="sub">Контрольные точки для сна и фокуса</div></div><input id="start-time" type="time" value="18:30" onchange="updateCalc()"></div>
+      <div id="calc"></div>
+    </div>
+    <div class="card"><h2 style="margin-bottom:8px">Недельный график</h2>
+      <div class="calc-row"><span><strong>3 раза/нед:</strong> Вт (А + Зона 2), Чт (Б + Зона 2), Сб/Вс (А/Б + интервалы)</span></div>
+      <div class="calc-row"><span><strong>2 раза/нед:</strong> Ср (А + Зона 2), Сб/Вс (Б + интервалы)</span></div>
+    </div>
+  </section>
+
+  <section id="workout" class="view"><div id="workout-content"></div></section>
+  <div id="rest-bar" class="rest-bar" aria-live="polite">
+    <span class="sub">Отдых</span><strong id="rest-time" class="rest-count">00:00</strong>
+    <div class="rest-controls">
+      <button onclick="window.app.rest(45)">45с</button><button onclick="window.app.rest(60)">60с</button>
+      <button onclick="window.app.rest(90)">90с</button><button onclick="window.app.restAdd(15)">+15с</button>
+      <button onclick="window.app.restStop()" style="color:var(--red)">Стоп</button>
+    </div>
+  </div>
+  <section id="history" class="view">
+    <div class="card">
+      <div class="card-head"><div><h2>Бэкап и хранилище</h2><div id="storage" class="sub">Локальное хранилище активно</div></div></div>
+      <div class="choice-grid">
+        <button class="secondary" type="button" onclick="exportData()">⬇ Экспорт .json</button>
+        <button class="secondary" type="button" onclick="document.getElementById('import-file').click()">⬆ Импорт .json</button>
+        <input id="import-file" hidden type="file" accept=".json,application/json" onchange="importData(event)">
+      </div>
+    </div>
+    <div class="card"><h2 style="margin-bottom:8px">Последние рабочие веса</h2><div id="weights"></div></div>
+    <h3>Журнал тренировок</h3><div id="history-list"></div>
+  </section>
+  <section id="guide" class="view">
+    <div class="card"><h2>Схема «Основное + План Б»</h2><p class="sub">Выберите основной вариант упражнения и сохраняйте его 6–8 недель, если он комфортен. Альтернативы используйте при занятости тренажера или если нужна более легкая нагрузка. При боли, простреле или ухудшении самочувствия прекратите упражнение и обратитесь к медицинскому специалисту.</p></div>
+    <div class="card"><h2>Рост весов и интенсивность</h2><p class="sub">Работайте с запасом 2–3 повторения (RIR 2–3). Прибавляйте 1–2 кг, когда верхняя граница повторов достигнута во всех трех подходах и самочувствие остается хорошим. Отдых: 45–60 секунд внутри пары, около 90 секунд при переходе к следующей паре.</p></div>
+    <div class="card"><h2>Сон и восстановление</h2><p class="sub">Избегайте кофеина во второй половине дня, планируйте легкий перекус и воду до тренировки, оставляйте несколько часов между интенсивной нагрузкой и сном. При стойкой боли или симптомах, отдающих в ногу, обратитесь к врачу.</p></div>
+    <div class="card"><h2>Установка на Android через GitHub Pages</h2><p class="sub">После публикации страницы откройте ссылку в Chrome на Android → меню ⋮ → «Добавить на главный экран». Данные тренировок хранятся локально в браузере; регулярно сохраняйте резервную копию.</p></div>
+  </section>
+
+  <nav class="nav">
+    <button id="nav-start" class="active" type="button" onclick="switchTab('start')"><i>🏁</i>Старт</button>
+    <button id="nav-workout" type="button" onclick="switchTab('workout')"><i>🏋️</i>Тренировка</button>
+    <button id="nav-history" type="button" onclick="switchTab('history')"><i>📊</i>История</button>
+    <button id="nav-guide" type="button" onclick="switchTab('guide')"><i>📘</i>Памятка</button>
+  </nav>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</main>
+<script>
+(() => {
+  'use strict';
+  const KEY = 'workout_l5s1_v1_';
+  const PROGRAM = {
+    A: [
+      { pair:'Пара 1', exercises:[
+        { id:'legs', name:'Сплит-приседания с гантелями', hint:'Основной вариант · корпус устойчивый', weight:0, reps:8, target:'3×8–10/ногу', variants:['Сплит-приседания с гантелями','Technogym Step / Squat'] },
+        { id:'press', name:'Жим гантелей на наклонной 30°', hint:'Стопы в пол, без моста', weight:12, reps:10, target:'3×8–12', variants:['Жим гантелей 30°','Жим штанги лежа без моста'] }
+      ]},
+      { pair:'Пара 2', exercises:[
+        { id:'row', name:'Тяга в тренажере с упором в грудь', hint:'Грудь прижата к подушке', weight:30, reps:10, target:'3×10–12', variants:['Тяга с упором в грудь'] },
+        { id:'posterior', name:'Тяга каната между ног (Pull-Through)', hint:'Отвод таза назад с ровной спиной', weight:20, reps:10, target:'3×10–12', variants:['Pull-Through','B-Stance RDL','Technogym Rear Kick','Гиперэкстензия 45°'] }
+      ]},
+      { pair:'Пара 3', exercises:[
+        { id:'facepull', name:'Тяга каната к лицу (Face Pull)', hint:'Тяните ко лбу, разворачивая кисти наружу', weight:12.5, reps:12, target:'3×12–15', variants:['Face Pull'] },
+        { id:'pallof', name:'Жим Паллофа в кроссовере', hint:'Пауза 2 секунды, сопротивляйтесь вращению', weight:10, reps:10, target:'3×10–12/сторону', variants:['Жим Паллофа'] }
+      ]}
+    ],
+    B: [
+      { pair:'Пара 1', exercises:[
+        { id:'step', name:'Technogym Step / Squat (зашагивания)', hint:'Ровный темп, контролируйте устойчивость', weight:20, reps:10, target:'3×10/ногу', variants:['Technogym Step / Squat','Зашагивания на тумбу'] },
+        { id:'pulldown', name:'Тяга верхнего блока', hint:'Без раскачки, плечи опущены', weight:40, reps:10, target:'3×8–12', variants:['Тяга верхнего блока','Подтягивания в гравитроне'] }
+      ]},
+      { pair:'Пара 2', exercises:[
+        { id:'ohp', name:'Жим гантелей сидя 75°', hint:'Поясница прижата к спинке', weight:10, reps:10, target:'3×10–12', variants:['Жим гантелей сидя'] },
+        { id:'curl', name:'Сгибание ног сидя', hint:'Таз прижат, плавное опускание', weight:30, reps:10, target:'3×10–12', variants:['Сгибание ног сидя'] }
+      ]},
+      { pair:'Пара 3', exercises:[
+        { id:'hyper', name:'Гиперэкстензия 45°', hint:'Подъем до прямой линии без переразгибания', weight:0, reps:12, target:'3×12', variants:['Гиперэкстензия 45°'] },
+        { id:'carry', name:'Прогулка фермера с одной гантелью', hint:'Плечи на одном уровне, не заваливайтесь', weight:16, reps:25, target:'3×25–30 м/руку', variants:['Прогулка фермера'] }
+      ]}
+    ]
+  };
+  const WARMUP = [
+    ['Разогрев','Ходьба в подъем 3–5% или эллипс · 4 мин'],
+    ['Мобильность','«Лук и стрела» у стены и круги бедром · 2 мин'],
+    ['Кор у скамьи','«Птица-собака» и боковая планка · 2 мин'],
+    ['Нейроблок','Бросок теннисного мяча у стены · 2 мин']
+  ];
+  let settings = { sound:true, autoRest:true, plannedStart:'18:30' };
+  let history = [];
+  let draft = null;
+  let selection = { type:'A', mode:'weekday', back:'green' };
+  let tab = 'start', stage = 0, tick = null, toastTimer = null, audio = null;
+  let rest = { until:0, active:false }, cardio = { until:0, remaining:1200, active:false };
+  let breath = { until:0, start:0, active:false, exhale:7 };
+  let intervals = { active:false, phases:[], index:0, until:0, rounds:4, work:45, rest:90 };
+
+  const $ = id => document.getElementById(id);
+  const allExercises = type => PROGRAM[type].flatMap(pair => pair.exercises);
+  function persist(key, value) { try { localStorage.setItem(KEY + key, JSON.stringify(value)); } catch (e) { toast('Не удалось сохранить данные: ' + e.message); } }
+  function toast(message) {
+    const el = $('toast'); el.textContent = message; el.style.display = 'block';
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2600);
+  }
+  function fmt(seconds) {
+    seconds = Math.max(0, Math.floor(seconds));
+    return String(Math.floor(seconds / 60)).padStart(2,'0') + ':' + String(seconds % 60).padStart(2,'0');
+  }
+  function clock(date) { return date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}); }
+  function elapsed() {
+    if (!draft) return 0;
+    return Math.floor((draft.elapsed + (draft.running ? Date.now() - draft.startedAt : 0)) / 1000);
+  }
+  function load() {
+    try {
+      settings = { ...settings, ...JSON.parse(localStorage.getItem(KEY+'settings') || '{}') };
+      history = JSON.parse(localStorage.getItem(KEY+'history') || '[]');
+      draft = JSON.parse(localStorage.getItem(KEY+'draft') || 'null');
+      if (!Array.isArray(history)) throw new Error('История должна быть списком');
+    } catch (e) { toast('Ошибка чтения локальных данных: ' + e.message); history = []; draft = null; }
+    if (history.length) selection.type = history[0].type === 'A' ? 'B' : 'A';
+    if (navigator.storage?.persist) navigator.storage.persist().then(ok => { $('storage').textContent = ok ? 'Постоянное локальное хранилище активно' : 'Локальное хранилище активно · сохраните бэкап'; }).catch(() => {});
+  }
+  function saveDraft() { persist('draft', draft); }
+  function selectStyles() {
+    ['A','B'].forEach(x => $('type-'+x).classList.toggle('selected',selection.type===x));
+    ['weekday','weekend'].forEach(x => $('mode-'+x).classList.toggle('selected',selection.mode===x));
+    ['green','yellow','red'].forEach(x => {
+      const el=$('back-'+x); el.classList.remove('selected','selected-amber','selected-red');
+      if(selection.back===x) el.classList.add(x==='yellow'?'selected-amber':x==='red'?'selected-red':'selected');
+    });
+    const warnings = {
+      yellow:'<div class="banner"><strong>🟡 Бережный режим:</strong> при необходимости уменьшите нагрузку и выберите комфортный вариант. Если появляется боль, остановитесь.</div>',
+      red:'<div class="banner red"><strong>🔴 Не тренируйтесь через боль.</strong> При боли, простреле, онемении или слабости прекратите нагрузку и обратитесь за медицинской оценкой.</div>',
+      green:''
+    };
+    $('back-banner').innerHTML = warnings[selection.back];
+    $('recommend').textContent = 'По истории рекомендуется: Тренировка ' + (history.length ? (history[0].type==='A'?'Б':'А') : 'А');
+    $('start-workout').textContent = draft ? `Продолжить: Тренировка ${draft.type}` : `Начать Тренировку ${selection.type}`;
+    $('reset-draft').style.display = draft ? 'block' : 'none';
+    $('start-time').value = settings.plannedStart || '18:30';
+    updateCalc();
+  }
+  function choose(kind,value) {
+    if(kind==='type') selection.type=value;
+    if(kind==='mode') selection.mode=value;
+    if(kind==='back') selection.back=value;
+    selectStyles();
+  }
+  function updateCalc() {
+    const value=$('start-time').value || '18:30'; settings.plannedStart=value; persist('settings',settings);
+    const [h,m]=value.split(':').map(Number), start=h*60+m, duration=selection.mode==='weekday'?65:58;
+    const time=n=>{ n=(n%1440+1440)%1440; return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0'); };
+    $('calc').innerHTML=[
+      ['☕ Последний кофеин','до 14:00'],
+      ['🍌 Перекус + вода',`${time(start-60)}–${time(start-45)}`],
+      ['🏁 Ориентировочный финиш',`~${time(start+duration)}`],
+      ['😴 Сон через 2,5–3 часа',`${time(start+duration+150)}–${time(start+duration+180)}`]
+    ].map(([label,val])=>`<div class="calc-row"><span>${label}</span><strong>${val}</strong></div>`).join('');
+  }
+  function createDraft() {
+    const sets={};
+    allExercises(selection.type).forEach(ex=>{
+      const previous=[...history].find(item=>item.exercises?.[ex.id])?.exercises[ex.id]?.sets;
+      sets[ex.id]=[0,1,2].map(i=>({w:previous?.[i]?.w ?? ex.weight,r:previous?.[i]?.r ?? ex.reps,rir:2,done:false}));
+    });
+    draft={ type:selection.type,mode:selection.mode,backBefore:selection.back,backAfter:selection.back==='red'?'yellow':'green',
+      startedAt:Date.now(),elapsed:0,running:true,sets,warmup:{},selected:{},
+      cardioMode:selection.mode==='weekend'&&selection.back!=='yellow'?'intervals':'zone2',
+      cardioHR:'',cardioMachine:'Ходьба в горку 4–6%',cardioDone:false,breathDone:false,notes:'' };
+    stage=0; saveDraft();
+  }
+  function startWorkout() {
+    if(!draft) createDraft();
+    switchTab('workout'); toast('Тренировка запущена');
+  }
+  function resetDraft() { draft=null; rest.active=cardio.active=breath.active=intervals.active=false; saveDraft(); selectStyles(); renderWorkout(); }
+  function switchTab(name) {
+    tab=name;
+    ['start','workout','history','guide'].forEach(t=>{ $(t).classList.toggle('active',t===name); $('nav-'+t).classList.toggle('active',t===name); });
+    $('sticky').classList.toggle('show',name==='workout'&&!!draft);
+    $('rest-bar').classList.toggle('visible',name==='workout'&&!!draft&&stage===1);
+    if(name==='start') selectStyles();
+    if(name==='workout') renderWorkout();
+    if(name==='history') renderHistory();
+    window.scrollTo(0,0);
+  }
+  function toggleTimer() {
+    if(!draft)return;
+    if(draft.running){draft.elapsed+=Date.now()-draft.startedAt;draft.running=false;}
+    else {draft.startedAt=Date.now();draft.running=true;}
+    saveDraft(); updateHeader();
+  }
+  function updateHeader() {
+    if(!draft)return;
+    const specs=stageSpecs(), sec=elapsed(), limit=draft.mode==='weekday'?65:58;
+    $('elapsed').textContent=fmt(sec); $('limit').textContent=limit; $('play').textContent=draft.running?'⏸':'▶';
+    const elapsedMin=sec/60, end=specs.slice(0,stage+1).reduce((sum,x)=>sum+x.dur,0);
+    $('finish').textContent='Финиш ~'+clock(new Date(Date.now()+Math.max(0,limit-elapsedMin)*60000));
+    const pace=$('pace');
+    pace.textContent=elapsedMin>=limit?'Лимит '+limit+' мин: пора завершать':elapsedMin>end+3?'Отставание по времени':'В графике';
+    const completed=stage===0&&WARMUP.every((_,i)=>draft.warmup[i]) || stage===2&&draft.cardioDone || stage===3&&draft.breathDone;
+    $('stages').innerHTML=specs.map((s,i)=>`<div class="stage ${i===stage?'active':''}" onclick="window.app.setStage(${i})">${s.name}<small>${s.range} мин${completed&&i===stage?' ✓':''}</small></div>`).join('');
+  }
+  function stageSpecs() { return [
+    {name:'Разминка',range:'00–10',dur:10},{name:'Силовая',range:'10–40',dur:30},
+    {name:'Кардио',range:draft?.mode==='weekend'?'40–55':'40–60',dur:draft?.mode==='weekend'?15:20},
+    {name:'Дыхание',range:draft?.mode==='weekend'?'55–58':'60–65',dur:draft?.mode==='weekend'?3:5}
+  ]; }
+  function setStage(i) { stage=i; renderWorkout(); window.scrollTo(0,0); }
+  function renderWorkout() {
+    const host=$('workout-content');
+    $('sticky').classList.toggle('show',tab==='workout'&&!!draft);
+    $('rest-bar').classList.toggle('visible',tab==='workout'&&!!draft&&stage===1);
+    if(!draft){host.innerHTML=`<div class="card" style="text-align:center"><h2>Нет активной тренировки</h2><p class="sub">Выберите программу и режим на вкладке «Старт».</p><button class="primary" onclick="window.app.switchTab('start')">Перейти к старту</button></div>`;return;}
+    updateHeader();
+    if(stage===0) renderWarmup(host);
+    if(stage===1) renderStrength(host);
+    if(stage===2) renderCardio(host);
+    if(stage===3) renderBreathing(host);
+  }
+  function renderWarmup(host) {
+    host.innerHTML=`<div class="row" style="margin-bottom:8px"><h2>1. Разминка без коврика</h2><span class="slot">00–10 мин</span></div>`+
+      WARMUP.map(([name,desc],i)=>`<label class="warm"><input type="checkbox" ${draft.warmup[i]?'checked':''} onchange="window.app.warmup(${i},this.checked)"> <strong>${name}</strong><div class="sub" style="margin:5px 0 0 29px">${desc}</div></label>`).join('')+
+      '<button class="primary" onclick="window.app.setStage(1)">Далее: силовая →</button>';
+  }
+  function renderStrength(host) {
+    const pairs=PROGRAM[draft.type];
+    host.innerHTML=`<div class="row"><h2>2. Тренировка ${draft.type} — пары</h2><span class="slot">10–40 мин</span></div><label class="sub"><input type="checkbox" ${settings.autoRest?'checked':''} onchange="window.app.autoRest(this.checked)"> Авто-отдых 50 сек</label>`+
+      pairs.map((pair,pi)=>`<div class="pair-title"><span>${pair.pair}</span><span class="slot">${10+pi*10}–${20+pi*10} мин</span></div>`+
+        pair.exercises.map(ex=>{
+          const chosen=draft.selected[ex.id]??0, name=ex.variants[chosen], sets=draft.sets[ex.id]||[];
+          return `<article class="exercise"><div class="exercise-title">${name}</div>${ex.variants.length>1?`<div class="variants">${ex.variants.map((v,i)=>`<button class="pill ${chosen===i?'selected':''}" onclick="window.app.variant('${ex.id}',${i})">${i+1}. ${v}</button>`).join('')}</div>`:''}<div class="exercise-hint">${ex.hint}<br><strong>Цель:</strong> ${ex.target}</div>
+            <table class="sets"><thead><tr><th>#</th><th>Вес кг</th><th>Повт</th><th>RIR</th><th>✓</th></tr></thead><tbody>${sets.map((s,i)=>`<tr><td>${i+1}</td><td><input type="number" step=".5" value="${s.w}" onchange="window.app.setValue('${ex.id}',${i},'w',this.value)"></td><td><input type="number" value="${s.r}" onchange="window.app.setValue('${ex.id}',${i},'r',this.value)"></td><td><input type="number" value="${s.rir}" onchange="window.app.setValue('${ex.id}',${i},'rir',this.value)"></td><td><button class="set-done ${s.done?'done':''}" onclick="window.app.doneSet('${ex.id}',${i})">✓</button></td></tr>`).join('')}</tbody></table>
+          </article>`;
+        }).join('')).join('')+
+      '<button class="primary" onclick="window.app.setStage(2)">Далее: кардио →</button>';
+  }
+  function renderCardio(host) {
+    const weekend=draft.mode==='weekend';
+    host.innerHTML=`<div class="row" style="margin-bottom:10px"><h2>3. Кардио-блок</h2><span class="slot">${weekend?'40–55 мин':'40–60 мин'}</span></div>
+      <div class="choice-grid"><button class="choice ${draft.cardioMode==='zone2'?'selected':''}" onclick="window.app.cardioMode('zone2')"><strong>Зона 2 · 20 мин</strong><small>Спокойная ходьба, эллипс или вело</small></button><button class="choice ${draft.cardioMode==='intervals'?'selected':''}" onclick="window.app.cardioMode('intervals')"><strong>Интервалы · 12–15 мин</strong><small>Вело с прямой спиной или эллипс</small></button></div>`+
+      (draft.cardioMode==='zone2'?`<div class="card"><div class="sub">Комфортный темп, при котором можно говорить фразами.</div><div id="cardio-clock" class="timer-large">${fmt(cardio.active?Math.ceil((cardio.until-Date.now())/1000):cardio.remaining)}</div><div class="choice-grid"><button class="primary" onclick="window.app.zoneToggle()">${cardio.active?'Пауза':'Старт 20:00'}</button><button class="secondary" onclick="window.app.zoneReset()">Сброс</button></div><div class="choice-grid"><select class="input" onchange="window.app.field('cardioMachine',this.value)"><option>Ходьба в горку 4–6%</option><option>Эллипс</option><option>Вело (прямая спина)</option></select><input class="input" type="number" inputmode="numeric" placeholder="Средний пульс" value="${draft.cardioHR}" onchange="window.app.field('cardioHR',this.value)"></div></div>`:renderIntervals())+
+      '<button class="primary" onclick="window.app.markCardio()">Далее: дыхание →</button>';
+  }
+  function intervalPhases() {
+    const list=[{label:'Разогрев · спокойно',sec:180,type:'rest'}];
+    for(let i=1;i<=intervals.rounds;i++){list.push({label:`Ускорение ${i}/${intervals.rounds}`,sec:intervals.work,type:'work'});if(i<intervals.rounds)list.push({label:`Восстановление ${i}/${intervals.rounds}`,sec:intervals.rest,type:'rest'});}
+    list.push({label:'Заминка · спокойно',sec:180,type:'rest'});return list;
+  }
+  function renderIntervals() {
+    if(!intervals.active)return `<div class="card"><p class="sub">Низкоударный вариант: велотренажер с прямой спиной или эллипс.</p><div class="row"><span class="sub">Отрезки</span><button class="pill" onclick="window.app.intervalConfig('rounds',4)">4</button><button class="pill" onclick="window.app.intervalConfig('rounds',5)">5</button></div><div class="row"><span class="sub">Работа</span><button class="pill" onclick="window.app.intervalConfig('work',45)">45 сек</button><button class="pill" onclick="window.app.intervalConfig('work',60)">60 сек</button></div><div class="row"><span class="sub">Отдых</span><button class="pill" onclick="window.app.intervalConfig('rest',90)">90 сек</button><button class="pill" onclick="window.app.intervalConfig('rest',120)">120 сек</button></div><button class="primary" onclick="window.app.intervalStart()">Старт интервалов</button></div>`;
+    const cur=intervals.phases[intervals.index];
+    return `<div class="card"><div class="phase">${cur?.label||'Интервалы'}</div><div id="interval-clock" class="timer-large">${fmt(Math.ceil((intervals.until-Date.now())/1000))}</div><button class="secondary" onclick="window.app.intervalStop()">Остановить интервалы</button></div>`;
+  }
+  function renderBreathing(host) {
+    const mins=draft.mode==='weekend'?3:5, remaining=breath.active?Math.ceil((breath.until-Date.now())/1000):mins*60;
+    host.innerHTML=`<div class="row" style="margin-bottom:10px"><h2>4. Дыхание</h2><span class="slot">${draft.mode==='weekend'?'55–58':'60–65'} мин</span></div>
+      <div class="card"><div class="row"><span class="sub">Сидя: вдох 4 сек → плавный выдох</span>${[6,7,8].map(x=>`<button class="pill ${breath.exhale===x?'selected':''}" onclick="window.app.exhale(${x})">${x}с</button>`).join('')}</div><div id="breath-circle" class="breath"><span id="breath-label">Готов</span><strong id="breath-total">${fmt(remaining)}</strong></div><button class="primary" onclick="window.app.breathToggle(${mins})">${breath.active?'Остановить':`Старт (${mins} мин)`}</button></div>
+      <div class="card"><h2 style="margin-bottom:8px">Завершение тренировки</h2><p class="sub">Состояние спины после занятия:</p><div class="choice-grid three">${['green','yellow','red'].map((x,i)=>`<button class="choice center ${draft.backAfter===x?'selected':''}" onclick="window.app.backAfter('${x}')">${['🟢','🟡','🔴'][i]}<small>${['Спокойна','Усталость','Дискомфорт'][i]}</small></button>`).join('')}</div><textarea class="input" rows="2" placeholder="Заметка о самочувствии, сне, весах" onchange="window.app.notes(this.value)">${escapeHtml(draft.notes||'')}</textarea><button class="primary" onclick="window.app.finish()">✓ Завершить и сохранить</button></div>`;
+  }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function chirp() {
+    if(navigator.vibrate)navigator.vibrate([120,60,120]);
+    if(!settings.sound)return;
+    try { audio ||= new (window.AudioContext||window.webkitAudioContext)(); const o=audio.createOscillator(),g=audio.createGain(); o.frequency.value=660;g.gain.value=.08;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.18); } catch(e) { /* Audio may be unavailable until user interaction. */ }
+  }
+  function renderHistory() {
+    const weights=new Map();
+    history.forEach(h=>Object.entries(h.exercises||{}).forEach(([id,ex])=>{if(!weights.has(id))weights.set(id,{name:ex.name,weight:Math.max(...ex.sets.map(s=>Number(s.w)||0))});}));
+    $('weights').innerHTML=weights.size?[...weights.values()].map(x=>`<div class="calc-row"><span>${escapeHtml(x.name)}</span><strong>${x.weight} кг</strong></div>`).join(''):'<div class="sub">Пока нет записанных весов.</div>';
+    $('history-list').innerHTML=history.length?history.map((h,i)=>`<div class="history-card"><div class="row"><strong>Тренировка ${h.type} · ${new Date(h.date).toLocaleDateString('ru-RU',{day:'numeric',month:'short',weekday:'short'})}</strong><span class="slot">${fmt(h.durationSec)}</span></div><p><span class="tag">${h.mode==='weekday'?'🌙 Будни':'☀️ Выходной'}</span><span class="tag">${h.cardioMode==='intervals'?'⚡ Интервалы':'💚 Зона 2'}</span><span class="tag">Спина: ${emoji(h.backBefore)} → ${emoji(h.backAfter)}</span></p>${Object.values(h.exercises||{}).map(ex=>{const done=ex.sets.filter(s=>s.done);return done.length?`<div class="sub">${escapeHtml(ex.name)}: ${done.map(s=>`${s.w}×${s.r}`).join(', ')}</div>`:''}).join('')}${h.notes?`<p class="sub">${escapeHtml(h.notes)}</p>`:''}<div class="row" style="margin-top:8px"><span class="sub">Спина на следующий день</span>${['green','yellow','red'].map((x,j)=>`<button class="pill ${h.backNextDay===x?'selected':''}" onclick="window.app.nextDay(${i},'${x}')">${['🟢','🟡','🔴'][j]}</button>`).join('')}</div></div>`).join(''):'<div class="history-card sub" style="text-align:center">История тренировок пока пуста.</div>';
+  }
+  function emoji(x) { return ({green:'🟢',yellow:'🟡',red:'🔴'})[x]||'⚪'; }
+  function exportData() {
+    const blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),settings,history},null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`workout-l5s1-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(url);
+  }
+  function importData(event) {
+    const file=event.target.files?.[0];event.target.value='';if(!file)return;
+    const reader=new FileReader();
+    reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!Array.isArray(data.history))throw new Error('Неверный формат файла');if(!confirm(`Заменить текущую историю ${data.history.length} тренировками?`))return;history=data.history;if(data.settings)settings={...settings,...data.settings};persist('history',history);persist('settings',settings);renderHistory();toast('Бэкап загружен');}catch(e){toast('Ошибка импорта: '+e.message);}};
+    reader.onerror=()=>toast('Не удалось прочитать файл бэкапа');reader.readAsText(file);
+  }
+  function finish() {
+    if(!draft)return;
+    const exercises={};
+    allExercises(draft.type).forEach(ex=>{exercises[ex.id]={name:draft.selected[ex.id]!==undefined?ex.variants[draft.selected[ex.id]]:ex.name,sets:draft.sets[ex.id]||[]};});
+    history.unshift({id:'w_'+Date.now(),date:new Date().toISOString(),type:draft.type,mode:draft.mode,durationSec:elapsed(),backBefore:draft.backBefore,backAfter:draft.backAfter,backNextDay:null,cardioMode:draft.cardioMode,cardioHR:draft.cardioHR,exercises,notes:draft.notes||''});
+    persist('history',history);draft=null;rest.active=cardio.active=breath.active=intervals.active=false;saveDraft();selection.type=history[0].type==='A'?'B':'A';switchTab('history');toast('Тренировка сохранена');
+  }
+  function updateTimers() {
+    const now=Date.now();
+    if(draft&&tab==='workout')updateHeader();
+    if(rest.active){const n=Math.max(0,Math.ceil((rest.until-now)/1000));const el=$('rest-time');if(el)el.textContent=fmt(n);if(n===0){rest.active=false;chirp();toast('Отдых завершен');}}
+    if(cardio.active){const n=Math.max(0,Math.ceil((cardio.until-now)/1000));const el=$('cardio-clock');if(el)el.textContent=fmt(n);if(n===0){cardio.active=false;cardio.remaining=0;if(draft){draft.cardioDone=true;saveDraft();}chirp();toast('Кардио завершено');renderWorkout();}}
+    if(intervals.active){let n=Math.ceil((intervals.until-now)/1000);if(n<=0){intervals.index++;if(intervals.index>=intervals.phases.length){intervals.active=false;if(draft){draft.cardioDone=true;saveDraft();}chirp();toast('Интервалы завершены');renderWorkout();}else{intervals.until=now+intervals.phases[intervals.index].sec*1000;chirp();renderWorkout();}}else{const el=$('interval-clock');if(el)el.textContent=fmt(n);}}
+    if(breath.active){const n=Math.max(0,Math.ceil((breath.until-now)/1000));const el=$('breath-total');if(el)el.textContent=fmt(n);if(n===0){breath.active=false;if(draft){draft.breathDone=true;saveDraft();}chirp();toast('Дыхание завершено');renderWorkout();}else{const phase=((now-breath.start)/1000)%(4+breath.exhale);const circle=$('breath-circle'),label=$('breath-label');if(circle){circle.style.transform=`scale(${phase<4?1+phase/4*.35:1.35-(phase-4)/breath.exhale*.35})`;if(label)label.textContent=phase<4?'Вдох носом':'Плавный выдох';}}}
+  }
+  function warmup(i,v){draft.warmup[i]=v;saveDraft();}
+  function setValue(id,i,k,v){draft.sets[id][i][k]=v===''?0:Number(v);saveDraft();}
+  function doneSet(id,i){draft.sets[id][i].done=!draft.sets[id][i].done;saveDraft();if(draft.sets[id][i].done&&settings.autoRest){rest={until:Date.now()+50000,active:true};}renderWorkout();}
+  function variant(id,i){draft.selected[id]=i;saveDraft();renderWorkout();}
+  function zoneToggle(){if(cardio.active){cardio.remaining=Math.max(0,cardio.until-Date.now());cardio.active=false;}else{if(cardio.remaining<=0)cardio.remaining=1200000;cardio.until=Date.now()+cardio.remaining;cardio.active=true;}renderWorkout();}
+  function zoneReset(){cardio={until:0,remaining:1200000,active:false};renderWorkout();}
+  function startIntervals(){intervals.phases=intervalPhases();intervals.index=0;intervals.until=Date.now()+intervals.phases[0].sec*1000;intervals.active=true;renderWorkout();}
+  function stopIntervals(){intervals.active=false;renderWorkout();}
+  function markCardio(){draft.cardioDone=true;saveDraft();stage=3;renderWorkout();}
+  function toggleBreath(mins){if(breath.active)breath.active=false;else{breath.start=Date.now();breath.until=breath.start+mins*60000;breath.active=true;}renderWorkout();}
+  window.app={
+    switchTab,setStage,warmup,autoRest:v=>{settings.autoRest=v;persist('settings',settings);},
+    variant,setValue,doneSet,cardioMode:m=>{draft.cardioMode=m;saveDraft();renderWorkout();},
+    field:(k,v)=>{draft[k]=v;saveDraft();},zoneToggle,zoneReset,markCardio,
+    intervalConfig:(k,v)=>{intervals[k]=v;renderWorkout();},intervalStart:startIntervals,intervalStop:stopIntervals,
+    breathToggle:toggleBreath,exhale:v=>{breath.exhale=v;renderWorkout();},
+    backAfter:v=>{draft.backAfter=v;saveDraft();renderWorkout();},
+    notes:v=>{draft.notes=v;saveDraft();},finish,nextDay:(i,v)=>{history[i].backNextDay=v;persist('history',history);renderHistory();},
+    rest:(s)=>{rest={until:Date.now()+s*1000,active:true};},
+    restAdd:(s)=>{if(rest.active)rest.until+=s*1000;else rest={until:Date.now()+s*1000,active:true};},
+    restStop:()=>{rest.active=false;const el=$('rest-time');if(el)el.textContent='00:00';},
+    startWorkout,resetDraft
+  };
+  window.toggleSound=()=>{settings.sound=!settings.sound;persist('settings',settings);$('sound').textContent=settings.sound?'🔊 Звук':'🔇 Тихо';$('sound').classList.toggle('on',settings.sound);if(settings.sound)chirp();};
+  window.choose=choose;window.updateCalc=updateCalc;window.startWorkout=startWorkout;window.switchTab=switchTab;
+  window.toggleTimer=toggleTimer;window.exportData=exportData;window.importData=importData;
+  load();$('sound').textContent=settings.sound?'🔊 Звук':'🔇 Тихо';selectStyles();renderHistory();tick=setInterval(updateTimers,250);
+})();
+</script>
+</body>
 </html>
