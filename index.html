@@ -962,6 +962,94 @@
       gap: 5px;
     }
 
+    .pair-banner {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 14px 2px 8px;
+    }
+    .pair-banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pair-banner-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pair-mode-seg {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+    }
+    .pair-mode-seg button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .pair-mode-seg button.active {
+      background: var(--blue);
+      color: #082f49;
+    }
+    .rest-rec-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+    .rest-rec-btn:active { transform: scale(0.97); }
+    .pacing-box {
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+      line-height: 1.4;
+      margin-top: 8px;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      background: var(--accent-soft);
+      color: #a7f3d0;
+    }
+    .pacing-box.trim {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+      color: #fde68a;
+    }
+    .pacing-box.stop {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+      color: #fecdd3;
+    }
+    .pacing-box.done {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+      color: #bae6fd;
+    }
+    .pacing-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
     .alert-box {
       background: var(--rose-soft);
       border: 1px solid rgba(244, 63, 94, 0.45);
@@ -1007,7 +1095,8 @@
 
     <div id="limitAlertBanner" class="limit-alert-banner" role="alert">
       <div id="limitAlertText" style="flex:1;font-weight:600;"></div>
-      <div style="display:flex;gap:5px;flex-shrink:0;">
+      <div style="display:flex;gap:5px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;">
+        <button id="btnLimitGoCardio" class="btn-sm primary" type="button">К кардио →</button>
         <button id="btnLimitExtend10" class="btn-sm" type="button">+10м</button>
         <button id="btnLimitDismiss" class="btn-sm" type="button">Ок</button>
       </div>
@@ -1038,8 +1127,8 @@
 
         <div class="limit-config-row">
           <div>
-            <div style="font-weight:600;font-size:13px;">Предупреждение о лимите</div>
-            <div class="muted" style="font-size:11px;">Сигнал за 5 мин и при достижении лимита</div>
+            <div style="font-weight:600;font-size:13px;">Целевой лимит всей тренировки</div>
+            <div class="muted" style="font-size:11px;">Подскажет, когда урезать/скипать силовые до кардио</div>
           </div>
           <select id="limitSettingSelect" class="select-in" style="padding:5px 8px;font-size:13px;">
             <option value="plan" selected>По плану</option>
@@ -1047,6 +1136,7 @@
             <option value="65">65 мин</option>
             <option value="70">70 мин</option>
             <option value="75">75 мин</option>
+            <option value="80">80 мин</option>
             <option value="0">Выкл</option>
           </select>
         </div>
@@ -1084,18 +1174,22 @@
 
     <!-- TAB 2: STRENGTH -->
     <section id="tab-strength" class="tab-panel">
-      <div class="card" style="padding:10px 14px;">
-        <div class="row-flex">
+      <div class="card" style="padding:12px 14px;">
+        <div class="row-flex" style="margin-bottom:8px;">
           <div>
-            <div style="font-weight:700;font-size:14px;">Силовая в парах (3 круга)</div>
-            <div class="muted" style="font-size:12px;">Чередуйте 1 → 2 → 1 → 2 · Запас RIR 2–3</div>
+            <div style="font-weight:700;font-size:15px;">Контроль темпа силовой</div>
+            <div class="muted" style="font-size:12px;">Режим «В паре / По очереди» выбирается у каждого блока</div>
           </div>
-          <div style="display:flex;gap:5px;">
-            <button class="btn-sm primary" type="button" data-quick-timer="45" data-quick-label="Отдых в паре">45с</button>
-            <button class="btn-sm primary" type="button" data-quick-timer="60" data-quick-label="Отдых в паре">60с</button>
-            <button class="btn-sm blue" type="button" data-quick-timer="90" data-quick-label="Между парами">90с</button>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <button class="btn-sm primary" type="button" data-quick-timer="45" data-quick-label="Быстрый отдых 45с">45с</button>
+            <button class="btn-sm primary" type="button" data-quick-timer="60" data-quick-label="Быстрый отдых 60с">60с</button>
+            <button class="btn-sm blue" type="button" data-quick-timer="75" data-quick-label="Отдых (по очереди) 75с">75с</button>
+            <button class="btn-sm blue" type="button" data-quick-timer="90" data-quick-label="Полный отдых 90с">90с</button>
           </div>
         </div>
+
+        <div id="strengthPacingMetrics" class="day-hints" style="margin-top:0;"></div>
+        <div id="strengthPacingAdvice" class="pacing-box"></div>
       </div>
 
       <div id="strengthContainer"></div>
@@ -1260,6 +1354,8 @@
         <div class="muted" style="display:flex;flex-direction:column;gap:8px;">
           <div><strong style="color:var(--text);">График:</strong> 3 раза/нед (Вт вечер А + Зона 2, Чт вечер Б + Зона 2, Выходной А/Б + Интервалы) или 2 раза/нед (Ср вечер А + Зона 2, Выходной Б + Интервалы).</div>
           <div><strong style="color:var(--text);">Схема «Основное + План Б»:</strong> выберите 1 основной вариант (обычно №1) на 6–8 недель ради прогресса. Резерв №2–4 берите, если тренажер занят или нужен мягкий режим.</div>
+          <div><strong style="color:var(--text);">Отдых «В паре» vs «По очереди»:</strong> в паре — 45с (односторонние/изоляция) и 50–60с (база), 90с между парами. Если тренажеры далеко или один занят, переключайте блок на «По очереди»: база 75–90с, изоляция 60с, односторонние 45–60с (0–15с между сторонами).</div>
+          <div><strong style="color:var(--text);">Когда скипать силовые:</strong> чтобы не резать кардио и дыхание, следите за «Дедлайном силовой» (общий лимит минус время кардио и дыхания). При отставании 3–7 мин оставьте по 2 подхода в Паре 3; при большем отставании или наступлении дедлайна — пропускайте остаток и переходите к кардио.</div>
           <div><strong style="color:var(--text);">RIR 2–3:</strong> заканчивайте подход с запасом 2–3 чистых повторения до отказа (первые 2 недели — запас 3–4).</div>
           <div><strong style="color:var(--text);">Рост весов:</strong> прибавляйте +1–2 кг (или +1 плитку), когда уверенно делаете верхнюю границу повторов во всех 3 подходах и на следующий день самочувствие отличное.</div>
           <div><strong style="color:var(--text);">Утренний бонус в будни:</strong> 10–15 мин быстрой ходьбы на улице утром или в обед для фокуса, циркадных ритмов и разгрузки спины.</div>
@@ -1275,6 +1371,7 @@
       <div id="restClock" class="rest-clock">01:00</div>
     </div>
     <div style="display:flex;gap:6px;">
+      <button id="btnRestSub15" class="btn-sm" type="button">-15с</button>
       <button id="btnRestAdd15" class="btn-sm" type="button">+15с</button>
       <button id="btnRestStop" class="btn-sm danger" type="button">Стоп</button>
     </div>
@@ -2098,12 +2195,60 @@
         ]
       };
 
-      // Lookup maps for all variants
+      // Rest & work pacing rules by load type and block execution mode
+      const REST_RULES = {
+        heavy: {
+          label: 'База (обе стороны)',
+          shortLabel: 'База',
+          workSec: 45,
+          pair: { sec: 60, range: '50–60с', hint: 'Отдых в паре после базы' },
+          seq:  { sec: 90, range: '75–90с', hint: 'Полный отдых между подходами' }
+        },
+        unilateral: {
+          label: 'Одностороннее',
+          shortLabel: 'Одностор.',
+          workSec: 75,
+          pair: { sec: 45, range: '45с', hint: '0–15с между сторонами, затем смена' },
+          seq:  { sec: 55, range: '45–60с', hint: '0–15с между сторонами' }
+        },
+        light: {
+          label: 'Изоляция / легкое',
+          shortLabel: 'Изоляция',
+          workSec: 40,
+          pair: { sec: 45, range: '45с', hint: 'Короткий отдых в паре' },
+          seq:  { sec: 60, range: '60с', hint: 'Отдых между подходами подряд' }
+        }
+      };
+
+      const VARIANT_LOAD_TYPES = {
+        split_squat: 'unilateral',
+        step_squat_a: 'heavy',
+        incline_db_press: 'heavy',
+        flat_bb_press: 'heavy',
+        chest_supported_row: 'heavy',
+        cable_pull_through: 'heavy',
+        b_stance_rdl: 'unilateral',
+        rear_kick: 'unilateral',
+        hyperext_glute: 'light',
+        face_pulls: 'light',
+        pallof_press: 'unilateral',
+        step_squat_b: 'unilateral',
+        box_step_up: 'unilateral',
+        lat_pulldown: 'heavy',
+        gravitron_pullup: 'heavy',
+        seated_db_press: 'heavy',
+        seated_leg_curl: 'light',
+        hyperext_45: 'light',
+        suitcase_carry: 'unilateral'
+      };
+
+      // Lookup maps for all variants (injecting loadType automatically)
       const ALL_VARIANTS = {};
       ['A', 'B'].forEach(planKey => {
         PLANS[planKey].forEach(pair => {
           pair.exercises.forEach(ex => {
             ex.variants.forEach(v => {
+              v.loadType = VARIANT_LOAD_TYPES[v.id] || 'heavy';
               ALL_VARIANTS[v.id] = { ...v, plan: planKey };
             });
           });
@@ -2214,12 +2359,16 @@
         sessionRunning: false,
         sessionStartedAt: null,
         sessionAccumulatedSec: 0,
-        // Time limit warning settings & session alert state
-        limitSetting: 'plan', // 'plan' | '60' | '65' | '70' | '75' | '0'
+        // Per-pair execution mode ('pair' | 'seq')
+        pairModes: {},
+        // Active tab tracker
+        activeTab: 'timing',
+        // Strength cutoff advisor settings & alert state
+        limitSetting: 'plan', // 'plan' | '60' | '65' | '70' | '75' | '80' | '0'
         limitExtraMin: 0,
-        limitWarned5: false,
-        limitWarnedReached: false,
-        limitBannerDismissedLevel: 0, // 0 none, 1 pre-warn dismissed, 2 reached dismissed
+        cutoffWarnedTrim: false,
+        cutoffWarnedStop: false,
+        cutoffDismissedLevel: 0, // 0 none, 1 trim dismissed, 2 stop dismissed
         startTimeAnchorDate: null
       };
 
@@ -2498,6 +2647,7 @@
           state.selectedVariants = prefs.selectedVariants || {};
           state.exhaleSec = parseNumericDefault(prefs.exhaleSec, 7);
           state.limitSetting = prefs.limitSetting !== undefined ? String(prefs.limitSetting) : 'plan';
+          state.pairModes = prefs.pairModes || {};
         }
         const draft = safeRead(KEYS.draft, null);
         if (draft) {
@@ -2508,9 +2658,9 @@
           state.sessionStartedAt = draft.sessionStartedAt || null;
           state.sessionAccumulatedSec = Number(draft.sessionAccumulatedSec) || 0;
           state.limitExtraMin = Number(draft.limitExtraMin) || 0;
-          state.limitWarned5 = !!draft.limitWarned5;
-          state.limitWarnedReached = !!draft.limitWarnedReached;
-          state.limitBannerDismissedLevel = Number(draft.limitBannerDismissedLevel) || 0;
+          state.cutoffWarnedTrim = !!draft.cutoffWarnedTrim;
+          state.cutoffWarnedStop = !!draft.cutoffWarnedStop;
+          state.cutoffDismissedLevel = Number(draft.cutoffDismissedLevel) || 0;
           state.startTimeAnchorDate = draft.startTimeAnchorDate || null;
         }
         lastWeights = safeRead(KEYS.weights, {});
@@ -2524,7 +2674,8 @@
           startTime: state.startTime,
           selectedVariants: state.selectedVariants,
           exhaleSec: state.exhaleSec,
-          limitSetting: state.limitSetting
+          limitSetting: state.limitSetting,
+          pairModes: state.pairModes
         });
       }
 
@@ -2537,9 +2688,9 @@
           sessionStartedAt: state.sessionStartedAt,
           sessionAccumulatedSec: state.sessionAccumulatedSec,
           limitExtraMin: state.limitExtraMin,
-          limitWarned5: state.limitWarned5,
-          limitWarnedReached: state.limitWarnedReached,
-          limitBannerDismissedLevel: state.limitBannerDismissedLevel,
+          cutoffWarnedTrim: state.cutoffWarnedTrim,
+          cutoffWarnedStop: state.cutoffWarnedStop,
+          cutoffDismissedLevel: state.cutoffDismissedLevel,
           startTimeAnchorDate: state.startTimeAnchorDate
         });
       }
@@ -2655,6 +2806,24 @@
         openModal('guideModal');
       }
 
+      function getPairMode(planKey, pairIndex) {
+        const key = `${planKey}_${pairIndex}`;
+        return state.pairModes[key] === 'seq' ? 'seq' : 'pair';
+      }
+
+      function setPairMode(planKey, pairIndex, mode) {
+        state.pairModes[`${planKey}_${pairIndex}`] = mode;
+        savePrefs();
+      }
+
+      function getCardioTailMin() {
+        const isWeekend = state.mode === 'weekend';
+        const useIntervals = isWeekend && !state.weekendUseZ2;
+        const cardioDur = useIntervals ? getIntervalTotalMin() : 20;
+        const breathDur = isWeekend ? 3 : 5;
+        return { cardioDur, breathDur, tailMin: cardioDur + breathDur };
+      }
+
       function getActiveLimitMin() {
         if (state.limitSetting === '0') return 0;
         const base = state.limitSetting === 'plan'
@@ -2683,94 +2852,289 @@
         return 0;
       }
 
-      function checkTimeLimitWarning() {
+      // Calculate remaining strength sets & realistic minutes based on pair/seq mode + loadType
+      function getRemainingStrengthStats() {
+        const pairs = PLANS[state.plan];
+        let totalSets = 0;
+        let doneSets = 0;
+        let remSets = 0;
+        let estRemSec = 0;
+        const remByPair = [];
+
+        pairs.forEach((pair, pIdx) => {
+          const pMode = getPairMode(state.plan, pair.pairIndex);
+          let pairRem = 0;
+          let pairSec = 0;
+          let activeExCount = 0;
+          let lastRestSec = 0;
+
+          pair.exercises.forEach(ex => {
+            const v = getVariant(ex);
+            const sets = getSetsForVariant(v);
+            const rule = REST_RULES[v.loadType] || REST_RULES.heavy;
+            const modeRule = pMode === 'seq' ? rule.seq : rule.pair;
+
+            totalSets += sets.length;
+            const done = sets.filter(s => s.done).length;
+            const rem = sets.length - done;
+            doneSets += done;
+            remSets += rem;
+            pairRem += rem;
+
+            if (rem > 0) {
+              activeExCount += 1;
+              pairSec += rem * (rule.workSec + modeRule.sec);
+              lastRestSec = modeRule.sec;
+            }
+          });
+
+          if (pairRem > 0) {
+            // Subtract rest after the very last set of this block
+            pairSec = Math.max(0, pairSec - lastRestSec);
+            // If sequential and both exercises remain, add transition between them
+            if (pMode === 'seq' && activeExCount > 1) pairSec += 60;
+            // Transition to next pair if not the last pair
+            if (pIdx < pairs.length - 1) pairSec += 90;
+            estRemSec += pairSec;
+          }
+          remByPair.push(pairRem);
+        });
+
+        return {
+          totalSets,
+          doneSets,
+          remSets,
+          remByPair,
+          estRemMin: Math.ceil(estRemSec / 60)
+        };
+      }
+
+      // Core Strength Cutoff & Skip Advisor
+      function computeStrengthPacing() {
+        const limitMin = getActiveLimitMin();
+        const { cardioDur, breathDur, tailMin } = getCardioTailMin();
+        const effectiveTotal = limitMin || getPlannedTotalMin();
+        const strengthCutoffMin = Math.max(15, effectiveTotal - tailMin);
+        const baseStart = parseStartMinutes(state.startTime);
+        const cutoffClock = addMinsToClock(baseStart, strengthCutoffMin);
+        const targetFinishClock = addMinsToClock(baseStart, effectiveTotal);
+
+        const elapsedSec = getEffectiveElapsedForLimitSec();
+        const elapsedMin = Math.floor(elapsedSec / 60);
+        const availStrengthMin = Math.ceil((strengthCutoffMin * 60 - elapsedSec) / 60);
+        const stats = getRemainingStrengthStats();
+        const deficitMin = stats.estRemMin - availStrengthMin;
+
+        let level = 'ok'; // 'done' | 'idle' | 'ok' | 'trim' | 'stop'
+        let shortBanner = '';
+        let cardAdvice = '';
+
+        if (stats.remSets === 0) {
+          level = 'done';
+          cardAdvice = `✅ Все ${stats.totalSets} силовых подходов выполнены. Переходите к кардио (${cardioDur} мин) и дыханию (${breathDur} мин).`;
+        } else if (!limitMin) {
+          level = 'idle';
+          cardAdvice = `Ориентировочный остаток силовой: ~${stats.estRemMin} мин (${stats.remSets} подх.). Предупреждения выключены в «Тайминге».`;
+        } else if (elapsedSec === 0) {
+          level = 'idle';
+          cardAdvice = `Чтобы успеть кардио + дыхание (${tailMin} мин) к ${targetFinishClock}, завершите силовую к ${cutoffClock}. Нажмите «Старт» или «Сейчас», чтобы шел живой расчет.`;
+        } else if (elapsedSec >= strengthCutoffMin * 60) {
+          level = 'stop';
+          const overMin = Math.max(0, elapsedMin - strengthCutoffMin);
+          shortBanner = overMin > 0
+            ? `🛑 Скипайте силовые! Дедлайн (${cutoffClock}) прошел +${overMin}м — пора на кардио (${tailMin}м), чтобы закончить к ${targetFinishClock}.`
+            : `🛑 Дедлайн силовой (${cutoffClock}) наступил! Скипайте остаток (${stats.remSets} подх.) и переходите к кардио + дыханию (${tailMin}м).`;
+          cardAdvice = `🛑 <strong>Пора скипать оставшиеся силовые (${stats.remSets} подх.).</strong> На кардио (${cardioDur}м) и дыхание (${breathDur}м) нужно ${tailMin} мин — переходите прямо сейчас, чтобы финишировать к ${targetFinishClock}.`;
+        } else if (deficitMin >= 3 || (availStrengthMin <= 5 && stats.remSets >= 3)) {
+          level = 'trim';
+          const p3Rem = stats.remByPair[2] || 0;
+          if (p3Rem >= 5 && deficitMin <= 7) {
+            shortBanner = `✂️ Отставание ~${Math.max(1, deficitMin)}м до дедлайна силовой (${cutoffClock}). Оставьте по 2 подхода в Паре 3 (экономия ~5м).`;
+            cardAdvice = `✂️ <strong>Режим сжатия (~${Math.max(1, deficitMin)} мин дефицит):</strong> до дедлайна силовой (${cutoffClock}) осталось ${availStrengthMin} мин, а на ${stats.remSets} подх. нужно ~${stats.estRemMin} мин. <strong>Оставьте по 2 подхода в Паре 3</strong> (сохраните всю базу и сэкономите ~5 мин).`;
+          } else if (p3Rem > 0) {
+            shortBanner = `✂️ Отставание ~${Math.max(1, deficitMin)}м (дедлайн ${cutoffClock}). Пропустите Пару 3 целиком, чтобы успеть кардио и дыхание.`;
+            cardAdvice = `✂️ <strong>Сильное отставание (~${Math.max(1, deficitMin)} мин):</strong> до дедлайна силовой (${cutoffClock}) осталось ${availStrengthMin} мин. <strong>Скипайте Пару 3 целиком</strong> — сразу после Пары 2 переходите к кардио (${cardioDur}м) и дыханию (${breathDur}м).`;
+          } else {
+            shortBanner = `✂️ До дедлайна силовой (${cutoffClock}) ${availStrengthMin}м — закройте текущий подход и скипайте остаток перед кардио.`;
+            cardAdvice = `✂️ <strong>Финишная прямая:</strong> до дедлайна силовой (${cutoffClock}) осталось ${availStrengthMin} мин (осталось ${stats.remSets} подх., ~${stats.estRemMin} мин). Закройте текущий подход и скипайте остаток, чтобы не резать кардио и дыхание.`;
+          }
+        } else {
+          level = 'ok';
+          const margin = Math.max(0, availStrengthMin - stats.estRemMin);
+          cardAdvice = `✅ <strong>В графике</strong> (запас ~${margin} мин). До дедлайна силовой (${cutoffClock}) осталось ${availStrengthMin} мин, на оставшиеся ${stats.remSets} подх. нужно ~${stats.estRemMin} мин.`;
+        }
+
+        return {
+          limitMin,
+          effectiveTotal,
+          cardioDur,
+          breathDur,
+          tailMin,
+          strengthCutoffMin,
+          cutoffClock,
+          targetFinishClock,
+          elapsedSec,
+          availStrengthMin,
+          stats,
+          deficitMin,
+          level,
+          shortBanner,
+          cardAdvice
+        };
+      }
+
+      function renderStrengthPacingUI(pacing) {
+        const metricsEl = document.getElementById('strengthPacingMetrics');
+        const adviceEl = document.getElementById('strengthPacingAdvice');
+        if (!metricsEl || !adviceEl) return;
+
+        const availLbl = pacing.elapsedSec === 0
+          ? `лимит ${pacing.strengthCutoffMin} мин`
+          : (pacing.availStrengthMin > 0 ? `осталось ${pacing.availStrengthMin} мин` : 'время вышло');
+
+        metricsEl.innerHTML = `
+          <div class="hint-box">
+            <div class="hint-val" style="color:${pacing.level === 'stop' ? 'var(--rose)' : (pacing.level === 'trim' ? 'var(--amber)' : 'var(--blue)')};">${pacing.cutoffClock}</div>
+            <div class="hint-lbl">Дедлайн силовой (${availLbl})</div>
+          </div>
+          <div class="hint-box">
+            <div class="hint-val">~${pacing.stats.estRemMin} мин</div>
+            <div class="hint-lbl">Осталось ${pacing.stats.remSets}/${pacing.stats.totalSets} подх.</div>
+          </div>
+          <div class="hint-box">
+            <div class="hint-val">${pacing.tailMin} мин</div>
+            <div class="hint-lbl">Кардио+дых. (до ${pacing.targetFinishClock})</div>
+          </div>
+        `;
+
+        adviceEl.className = 'pacing-box' + (pacing.level === 'trim' ? ' trim' : (pacing.level === 'stop' ? ' stop' : (pacing.level === 'done' ? ' done' : '')));
+        const showGoBtn = pacing.level === 'stop' || pacing.level === 'done' || pacing.level === 'trim';
+        adviceEl.innerHTML = `
+          <div>${pacing.cardAdvice}</div>
+          ${showGoBtn ? `
+            <div class="pacing-actions">
+              <button class="btn-sm primary" type="button" id="btnPacingGoCardio">Перейти к кардио →</button>
+              ${pacing.level === 'stop' || pacing.level === 'trim' ? '<button class="btn-sm" type="button" id="btnPacingExtend10">+10м к финишу</button>' : ''}
+            </div>
+          ` : ''}
+        `;
+
+        const goBtn = document.getElementById('btnPacingGoCardio');
+        if (goBtn) goBtn.addEventListener('click', () => switchTab('cardio'));
+        const extBtn = document.getElementById('btnPacingExtend10');
+        if (extBtn) extBtn.addEventListener('click', extendLimitBy10);
+      }
+
+      function checkStrengthCutoffWarning(pacing) {
         const banner = document.getElementById('limitAlertBanner');
         const textEl = document.getElementById('limitAlertText');
         const pill = document.getElementById('sessionPill');
-        const limitMin = getActiveLimitMin();
 
-        if (!limitMin) {
+        // Hide banner once strength is done or user already switched to Cardio/History
+        const onStrengthOrTiming = state.activeTab === 'timing' || state.activeTab === 'strength';
+
+        if (!pacing.limitMin || pacing.level === 'done' || pacing.level === 'idle' || pacing.level === 'ok') {
           banner.classList.remove('show', 'reached');
           pill.classList.remove('warn', 'reached');
           return;
         }
 
-        const elapsedSec = getEffectiveElapsedForLimitSec();
-        const limitSec = limitMin * 60;
-        const preWarnSec = Math.max(60, limitSec - 300); // 5 minutes before limit
-
-        if (elapsedSec >= limitSec) {
-          const elapsedMin = Math.floor(elapsedSec / 60);
-          const overMin = elapsedMin - limitMin;
+        if (pacing.level === 'stop') {
           pill.classList.remove('warn');
           pill.classList.add('reached');
 
-          if (!state.limitWarnedReached) {
-            state.limitWarnedReached = true;
-            state.limitWarned5 = true;
+          if (!state.cutoffWarnedStop) {
+            state.cutoffWarnedStop = true;
+            state.cutoffWarnedTrim = true;
             saveDraft();
             beep(780, 0.18, 3);
-            showToast(`⏰ Лимит ${limitMin} мин достигнут`);
+            showToast(`🛑 Дедлайн силовой (${pacing.cutoffClock}) — пора на кардио`);
           }
 
-          if (state.limitBannerDismissedLevel < 2) {
+          if (onStrengthOrTiming && state.cutoffDismissedLevel < 2) {
             banner.classList.add('show', 'reached');
-            textEl.textContent = overMin > 0
-              ? `⏰ Лимит превышен (+${overMin} мин · идет ${elapsedMin}-я мин). Завершайте и переходите к дыханию.`
-              : `⏰ Лимит времени достигнут (${limitMin} мин). Завершайте подход и переходите к заминке.`;
+            textEl.textContent = pacing.shortBanner;
           } else {
             banner.classList.remove('show');
           }
-        } else if (elapsedSec >= preWarnSec) {
-          const leftMin = Math.max(1, Math.ceil((limitSec - elapsedSec) / 60));
+        } else if (pacing.level === 'trim') {
           pill.classList.remove('reached');
           pill.classList.add('warn');
 
-          if (!state.limitWarned5) {
-            state.limitWarned5 = true;
+          if (!state.cutoffWarnedTrim) {
+            state.cutoffWarnedTrim = true;
             saveDraft();
             beep(660, 0.14, 1);
           }
 
-          if (state.limitBannerDismissedLevel < 1) {
+          if (onStrengthOrTiming && state.cutoffDismissedLevel < 1) {
             banner.classList.add('show');
             banner.classList.remove('reached');
-            textEl.textContent = `⏳ До лимита (${limitMin} мин) осталось ~${leftMin} мин — готовьтесь к завершению.`;
+            textEl.textContent = pacing.shortBanner;
           } else {
             banner.classList.remove('show');
           }
-        } else {
-          pill.classList.remove('warn', 'reached');
-          banner.classList.remove('show', 'reached');
         }
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
+        if (tab === 'cardio') {
+          document.getElementById('saveDateInput').value = document.getElementById('saveDateInput').value || todayIso();
+          refreshSaveDuration(false);
+        }
+        updateSessionClockUI();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      function extendLimitBy10() {
+        state.limitExtraMin = (Number(state.limitExtraMin) || 0) + 10;
+        state.cutoffWarnedTrim = false;
+        state.cutoffWarnedStop = false;
+        state.cutoffDismissedLevel = 0;
+        saveDraft();
+        updateSessionClockUI();
+        renderTimeline();
+        showToast(`Финиш сдвинут +10м (силовая до ${computeStrengthPacing().cutoffClock})`);
       }
 
       // Session Stopwatch UI Sync
       function updateSessionClockUI() {
         const sec = getElapsedSessionSec();
         const effSec = getEffectiveElapsedForLimitSec();
+        const pacing = computeStrengthPacing();
+
         document.getElementById('sessionClock').textContent = fmtMMSS(sec);
         const btn = document.getElementById('sessionToggleBtn');
         btn.textContent = state.sessionRunning ? 'Пауза' : 'Старт';
         btn.classList.toggle('running', state.sessionRunning);
 
-        const activeLimitMin = getActiveLimitMin();
-        const displayLimitMin = activeLimitMin || getPlannedTotalMin();
-        document.getElementById('sessionLimitLabel').textContent = `/ ${displayLimitMin}:00`;
+        // Show strength cutoff in top pill while strength sets remain, else show total target
+        if (pacing.stats.remSets > 0 && state.activeTab !== 'cardio') {
+          document.getElementById('sessionLimitLabel').textContent = `/ ${pacing.strengthCutoffMin}м сил.`;
+        } else {
+          document.getElementById('sessionLimitLabel').textContent = `/ ${pacing.effectiveTotal}м`;
+        }
 
-        const limitSec = displayLimitMin * 60;
-        const pct = Math.min(100, (effSec / limitSec) * 100);
+        const refSec = (pacing.stats.remSets > 0 && state.activeTab !== 'cardio')
+          ? pacing.strengthCutoffMin * 60
+          : pacing.effectiveTotal * 60;
+        const pct = Math.min(100, (effSec / Math.max(60, refSec)) * 100);
         const bar = document.getElementById('limitBarFill');
         bar.style.width = `${pct}%`;
-        if (activeLimitMin && effSec >= limitSec) {
+
+        if (pacing.level === 'stop') {
           bar.style.background = 'var(--rose)';
-        } else if (activeLimitMin && effSec >= Math.max(60, limitSec - 300)) {
+        } else if (pacing.level === 'trim') {
           bar.style.background = 'var(--amber)';
         } else {
           bar.style.background = 'var(--accent)';
         }
 
-        checkTimeLimitWarning();
+        renderStrengthPacingUI(pacing);
+        checkStrengthCutoffWarning(pacing);
       }
 
       function ensureSessionTicker() {
@@ -2796,8 +3160,6 @@
         const totalMin = 40 + cardioDur + breathDur;
 
         document.getElementById('totalDurationBadge').textContent = `${totalMin} мин`;
-        const activeLim = getActiveLimitMin();
-        document.getElementById('sessionLimitLabel').textContent = `/ ${activeLim || totalMin}:00`;
         const optPlan = document.querySelector('#limitSettingSelect option[value="plan"]');
         if (optPlan) optPlan.textContent = `По плану (${totalMin} мин)`;
         document.getElementById('startTimeInput').value = state.startTime;
@@ -2805,9 +3167,9 @@
 
         const blocks = [
           { s: 0, e: 10, title: 'Разминка на тренажерах', desc: 'Эллипс 5м · Кроссовер (канат) 3м · 1-й разминочный 2м' },
-          { s: 10, e: 20, title: `Пара 1 (Тренировка ${state.plan})`, desc: PLANS[state.plan][0].label.replace('Пара 1 · ', '') + ' · 3 круга' },
-          { s: 20, e: 30, title: `Пара 2 (Тренировка ${state.plan})`, desc: PLANS[state.plan][1].label.replace('Пара 2 · ', '') + ' · 3 круга' },
-          { s: 30, e: 40, title: `Пара 3 (Тренировка ${state.plan})`, desc: PLANS[state.plan][2].label.replace('Пара 3 · ', '') + ' · 3 круга' },
+          { s: 10, e: 20, title: `Блок 1 (Тренировка ${state.plan})`, desc: PLANS[state.plan][0].label.replace('Пара 1 · ', '') + (getPairMode(state.plan, 1) === 'seq' ? ' · по очереди' : ' · в паре (3 круга)') },
+          { s: 20, e: 30, title: `Блок 2 (Тренировка ${state.plan})`, desc: PLANS[state.plan][1].label.replace('Пара 2 · ', '') + (getPairMode(state.plan, 2) === 'seq' ? ' · по очереди' : ' · в паре (3 круга)') },
+          { s: 30, e: 40, title: `Блок 3 (Тренировка ${state.plan})`, desc: PLANS[state.plan][2].label.replace('Пара 3 · ', '') + (getPairMode(state.plan, 3) === 'seq' ? ' · по очереди' : ' · в паре (3 круга)') },
           {
             s: 40,
             e: 40 + cardioDur,
@@ -2924,7 +3286,12 @@
         const pairs = PLANS[state.plan];
 
         container.innerHTML = pairs.map(pair => {
+          const pMode = getPairMode(state.plan, pair.pairIndex);
           const clockRange = `${addMinsToClock(base, pair.relStart)}–${addMinsToClock(base, pair.relEnd)}`;
+          const modeHint = pMode === 'pair'
+            ? 'Чередуйте 1 → 2 → 1 → 2 · между блоками 90с'
+            : '3 подхода первого, затем 3 второго · отдых по типу нагрузки';
+
           const cardsHtml = pair.exercises.map(ex => {
             const v = getVariant(ex);
             const sets = getSetsForVariant(v);
@@ -2932,6 +3299,10 @@
             const showUpTip = prev && prev.readyUp;
             const allDone = sets.every(s => s.done);
             const repColLabel = v.unit === 'м' ? 'Метры' : 'Повт';
+
+            const rule = REST_RULES[v.loadType] || REST_RULES.heavy;
+            const modeRule = pMode === 'seq' ? rule.seq : rule.pair;
+            const restLabelText = pMode === 'seq' ? 'По очереди' : 'В паре';
 
             const selectorHtml = ex.variants.length > 1
               ? `<select class="variant-select" data-slot="${ex.slotId}">
@@ -2945,7 +3316,7 @@
                 <input class="num-in" type="number" step="0.5" min="0" inputmode="decimal" value="${s.w}" data-vid="${v.id}" data-idx="${idx}" data-field="w" />
                 <input class="num-in" type="number" step="1" min="0" inputmode="numeric" value="${s.r}" data-vid="${v.id}" data-idx="${idx}" data-field="r" />
                 <input class="num-in" type="number" step="1" min="0" max="10" inputmode="numeric" value="${s.rir}" data-vid="${v.id}" data-idx="${idx}" data-field="rir" />
-                <button class="check-box ${s.done ? 'checked' : ''}" type="button" data-vid="${v.id}" data-idx="${idx}" data-toggle-set="1" style="margin:0 auto;">${s.done ? '✓' : ''}</button>
+                <button class="check-box ${s.done ? 'checked' : ''}" type="button" data-vid="${v.id}" data-idx="${idx}" data-pair="${pair.pairIndex}" data-toggle-set="1" style="margin:0 auto;">${s.done ? '✓' : ''}</button>
               </div>
             `).join('');
 
@@ -2956,14 +3327,16 @@
                   <div class="ex-meta" style="margin-bottom:0;">
                     <span class="badge badge-accent">${v.badge}</span>
                     <span class="badge badge-blue">3 × ${v.targetReps}</span>
+                    <span class="badge badge-muted">${rule.shortLabel}</span>
                     ${prev ? `<span class="badge badge-amber">Прошлый: ${prev.w} кг</span>` : `<span class="badge badge-muted">Старт: ${v.startWeight}</span>`}
                   </div>
-                  <div style="display:flex;gap:5px;">
-                    <button class="btn-sm blue" type="button" data-guide-vid="${v.id}">📖 Техника и настройки</button>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                    <button class="rest-rec-btn" type="button" data-rec-rest="${modeRule.sec}" data-rec-label="${restLabelText} · ${rule.shortLabel} (${modeRule.range})" title="${modeRule.hint}">⏱ Отдых: ${modeRule.range}</button>
+                    <button class="btn-sm blue" type="button" data-guide-vid="${v.id}">📖 Техника</button>
                     <button class="btn-sm ${allDone ? 'primary' : ''}" type="button" data-check-all="${v.id}">${allDone ? '✓ Все' : '✓ Все 3'}</button>
                   </div>
                 </div>
-                <div class="ex-note">${v.note}</div>
+                <div class="ex-note">${v.note}${v.loadType === 'unilateral' ? ' <strong>(Между сторонами: 0–15с)</strong>' : ''}</div>
                 <div class="progression-tip" style="display:${showUpTip ? 'block' : 'none'};">
                   Можно прибавить +1–2 кг (или +1 плитку): в прошлый раз все подходы закрыты на верхней границе при отличном самочувствии.
                 </div>
@@ -2983,12 +3356,39 @@
 
           return `
             <div class="pair-banner">
-              <div class="pair-title">${pair.label}</div>
-              <span class="badge badge-blue">${clockRange} (${pair.relStart}–${pair.relEnd} мин)</span>
+              <div class="pair-banner-top">
+                <div class="pair-title">${pair.label}</div>
+                <span class="badge badge-blue">${clockRange}</span>
+              </div>
+              <div class="pair-banner-bottom">
+                <span class="muted" style="font-size:12px;">${modeHint}</span>
+                <div class="pair-mode-seg" role="group" aria-label="Формат выполнения блока">
+                  <button type="button" class="${pMode === 'pair' ? 'active' : ''}" data-pair-mode="${pair.pairIndex}:pair">В паре</button>
+                  <button type="button" class="${pMode === 'seq' ? 'active' : ''}" data-pair-mode="${pair.pairIndex}:seq">По очереди</button>
+                </div>
+              </div>
             </div>
             ${cardsHtml}
           `;
         }).join('');
+
+        // Bind per-block pair/sequential mode toggle
+        container.querySelectorAll('[data-pair-mode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [pIdxStr, mode] = btn.dataset.pairMode.split(':');
+            setPairMode(state.plan, Number(pIdxStr), mode);
+            renderStrength();
+            renderTimeline();
+            updateSessionClockUI();
+          });
+        });
+
+        // Bind recommended rest pill buttons
+        container.querySelectorAll('[data-rec-rest]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            startRestTimer(Number(btn.dataset.recRest), btn.dataset.recLabel || 'Отдых');
+          });
+        });
 
         // Bind variant selectors
         container.querySelectorAll('.variant-select').forEach(sel => {
@@ -2996,6 +3396,7 @@
             state.selectedVariants[sel.dataset.slot] = sel.value;
             savePrefs();
             renderStrength();
+            updateSessionClockUI();
           });
         });
 
@@ -3004,7 +3405,12 @@
           btn.addEventListener('click', () => {
             const v = ALL_VARIANTS[btn.dataset.guideVid];
             if (v && v.guide) {
-              openGuideModal(v.name, `Цель: 3 × ${v.targetReps} · Старт: ${v.startWeight}`, v.guide);
+              const rule = REST_RULES[v.loadType] || REST_RULES.heavy;
+              openGuideModal(
+                v.name,
+                `3 × ${v.targetReps} · ${rule.label} · Отдых: ${rule.pair.range} (пара) / ${rule.seq.range} (по очереди)`,
+                v.guide
+              );
             }
           });
         });
@@ -3019,6 +3425,7 @@
             sets.forEach(s => { s.done = nextState; });
             saveDraft();
             renderStrength();
+            updateSessionClockUI();
           });
         });
 
@@ -3032,17 +3439,42 @@
           });
         });
 
-        // Bind set checkmarks + auto rest timer trigger
+        // Bind set checkmarks + context-aware auto rest timer trigger
         container.querySelectorAll('[data-toggle-set]').forEach(btn => {
           btn.addEventListener('click', () => {
             const vid = btn.dataset.vid;
             const idx = Number(btn.dataset.idx);
+            const pairIdx = Number(btn.dataset.pair);
             const cur = state.sets[vid][idx];
             cur.done = !cur.done;
             saveDraft();
             renderStrength();
+            updateSessionClockUI();
+
             if (cur.done) {
-              startRestTimer(50, 'Отдых в паре');
+              const v = ALL_VARIANTS[vid];
+              const rule = REST_RULES[(v && v.loadType) || 'heavy'] || REST_RULES.heavy;
+              const pMode = getPairMode(state.plan, pairIdx);
+              const pairObj = PLANS[state.plan].find(p => p.pairIndex === pairIdx);
+
+              if (pMode === 'pair') {
+                const pairAllDone = pairObj && pairObj.exercises.every(ex => {
+                  const ev = getVariant(ex);
+                  return getSetsForVariant(ev).every(s => s.done);
+                });
+                if (pairAllDone) {
+                  startRestTimer(90, 'Блок завершен · отдых 90с');
+                } else {
+                  startRestTimer(rule.pair.sec, `В паре · ${rule.shortLabel} (${rule.pair.range})`);
+                }
+              } else {
+                const exAllDone = state.sets[vid].every(s => s.done);
+                if (exAllDone) {
+                  startRestTimer(75, 'Упр. завершено · переход 75с');
+                } else {
+                  startRestTimer(rule.seq.sec, `По очереди · ${rule.shortLabel} (${rule.seq.range})`);
+                }
+              }
             }
           });
         });
@@ -3353,9 +3785,9 @@
         state.sessionStartedAt = null;
         state.sessionAccumulatedSec = 0;
         state.limitExtraMin = 0;
-        state.limitWarned5 = false;
-        state.limitWarnedReached = false;
-        state.limitBannerDismissedLevel = 0;
+        state.cutoffWarnedTrim = false;
+        state.cutoffWarnedStop = false;
+        state.cutoffDismissedLevel = 0;
         state.startTimeAnchorDate = null;
         manualDurationOverride = false;
         ensureSessionTicker();
@@ -3747,24 +4179,15 @@
       function bindEvents() {
         // Navigation tabs
         document.querySelectorAll('.nav-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const tab = btn.dataset.tab;
-            document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
-            document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
-            if (tab === 'cardio') {
-              document.getElementById('saveDateInput').value = document.getElementById('saveDateInput').value || todayIso();
-              refreshSaveDuration(false);
-            }
-            window.scrollTo({ top: 0, behavior: 'instant' });
-          });
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
         });
 
         // Plan & Mode
         document.getElementById('btnPlanA').addEventListener('click', () => {
-          state.plan = 'A'; savePrefs(); syncTopControls(); renderTimeline(); renderStrength(); refreshSaveDuration(false);
+          state.plan = 'A'; savePrefs(); syncTopControls(); renderTimeline(); renderStrength(); updateSessionClockUI(); refreshSaveDuration(false);
         });
         document.getElementById('btnPlanB').addEventListener('click', () => {
-          state.plan = 'B'; savePrefs(); syncTopControls(); renderTimeline(); renderStrength(); refreshSaveDuration(false);
+          state.plan = 'B'; savePrefs(); syncTopControls(); renderTimeline(); renderStrength(); updateSessionClockUI(); refreshSaveDuration(false);
         });
         document.getElementById('btnModeEvening').addEventListener('click', () => {
           state.mode = 'evening'; state.weekendUseZ2 = false; savePrefs(); syncTopControls(); renderCardioUI(); renderTimeline(); updateSessionClockUI(); refreshSaveDuration(false);
@@ -3777,9 +4200,9 @@
         document.getElementById('startTimeInput').addEventListener('change', (e) => {
           state.startTime = e.target.value || '18:30';
           state.startTimeAnchorDate = todayIso();
-          state.limitWarned5 = false;
-          state.limitWarnedReached = false;
-          state.limitBannerDismissedLevel = 0;
+          state.cutoffWarnedTrim = false;
+          state.cutoffWarnedStop = false;
+          state.cutoffDismissedLevel = 0;
           savePrefs();
           saveDraft();
           renderTimeline();
@@ -3790,9 +4213,9 @@
         document.getElementById('btnSetNow').addEventListener('click', () => {
           state.startTime = getNowClock();
           state.startTimeAnchorDate = todayIso();
-          state.limitWarned5 = false;
-          state.limitWarnedReached = false;
-          state.limitBannerDismissedLevel = 0;
+          state.cutoffWarnedTrim = false;
+          state.cutoffWarnedStop = false;
+          state.cutoffDismissedLevel = 0;
           savePrefs();
           saveDraft();
           renderTimeline();
@@ -3802,34 +4225,25 @@
           showToast(`Время старта: ${state.startTime}`);
         });
 
-        // Time Limit Warning Controls
+        // Strength Cutoff & Limit Controls
         document.getElementById('limitSettingSelect').addEventListener('change', (e) => {
           state.limitSetting = e.target.value;
           state.limitExtraMin = 0;
-          state.limitWarned5 = false;
-          state.limitWarnedReached = false;
-          state.limitBannerDismissedLevel = 0;
+          state.cutoffWarnedTrim = false;
+          state.cutoffWarnedStop = false;
+          state.cutoffDismissedLevel = 0;
           savePrefs();
           saveDraft();
           updateSessionClockUI();
           renderTimeline();
         });
-        document.getElementById('btnLimitExtend10').addEventListener('click', () => {
-          state.limitExtraMin = (Number(state.limitExtraMin) || 0) + 10;
-          state.limitWarned5 = false;
-          state.limitWarnedReached = false;
-          state.limitBannerDismissedLevel = 0;
-          saveDraft();
-          updateSessionClockUI();
-          renderTimeline();
-          showToast(`Лимит продлен (+10 мин → ${getActiveLimitMin()} мин)`);
-        });
+        document.getElementById('btnLimitGoCardio').addEventListener('click', () => switchTab('cardio'));
+        document.getElementById('btnLimitExtend10').addEventListener('click', extendLimitBy10);
         document.getElementById('btnLimitDismiss').addEventListener('click', () => {
-          const limitSec = getActiveLimitMin() * 60;
-          const effSec = getEffectiveElapsedForLimitSec();
-          state.limitBannerDismissedLevel = effSec >= limitSec ? 2 : 1;
+          const pacing = computeStrengthPacing();
+          state.cutoffDismissedLevel = pacing.level === 'stop' ? 2 : 1;
           saveDraft();
-          checkTimeLimitWarning();
+          checkStrengthCutoffWarning(pacing);
         });
 
         // Persistent Timestamp Session Stopwatch
@@ -3879,6 +4293,10 @@
           });
         });
 
+        document.getElementById('btnRestSub15').addEventListener('click', () => {
+          restLeft = Math.max(5, restLeft - 15);
+          document.getElementById('restClock').textContent = fmtMMSS(restLeft);
+        });
         document.getElementById('btnRestAdd15').addEventListener('click', () => {
           restLeft += 15;
           document.getElementById('restClock').textContent = fmtMMSS(restLeft);
@@ -3901,6 +4319,7 @@
             resetCardio();
             renderCardioUI();
             renderTimeline();
+            updateSessionClockUI();
             refreshSaveDuration(false);
           });
         });
@@ -3919,6 +4338,7 @@
           resetCardio();
           renderCardioUI();
           renderTimeline();
+          updateSessionClockUI();
           refreshSaveDuration(false);
         });
 
