@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ab-workout-pwa-v1';
+const CACHE_NAME = 'ab-workout-pwa-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -29,18 +29,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
-      if (cached) {
-        // Update cache in background if online
-        fetch(event.request)
-          .then((resp) => {
-            if (resp && resp.status === 200 && resp.type === 'basic') {
-              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, resp));
-            }
-          })
-          .catch(() => {});
-        return cached;
-      }
-      return fetch(event.request)
+      const networkFetch = fetch(event.request)
         .then((resp) => {
           if (resp && resp.status === 200 && resp.type === 'basic') {
             const copy = resp.clone();
@@ -48,7 +37,8 @@ self.addEventListener('fetch', (event) => {
           }
           return resp;
         })
-        .catch(() => caches.match('./index.html'));
+        .catch(() => cached || caches.match('./index.html'));
+      return cached || networkFetch;
     })
   );
 });

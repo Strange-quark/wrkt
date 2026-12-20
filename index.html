@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="Локальный мобильный трекер тренировок А и Б с ориентировочным таймингом и офлайн-хранением." />
+  <meta name="description" content="Локальный мобильный трекер тренировок А и Б с таймингом, описанием техники и историей." />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <title>План А/Б — Трекер тренировок</title>
@@ -45,6 +45,10 @@
 
     body {
       padding-bottom: calc(82px + var(--safe-bottom));
+    }
+
+    body.modal-open {
+      overflow: hidden;
     }
 
     /* Sticky Header */
@@ -165,7 +169,6 @@
       background: var(--accent-soft);
     }
 
-    /* Progress bar under header */
     .limit-bar {
       height: 3px;
       background: var(--surface);
@@ -245,15 +248,20 @@
       margin-bottom: 10px;
     }
 
-    .time-input {
+    .time-input, .date-input, .select-in {
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 6px 10px;
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 14px;
+      font-weight: 600;
       font-family: inherit;
+    }
+
+    .time-input:focus, .date-input:focus, .select-in:focus {
+      outline: none;
+      border-color: var(--accent);
     }
 
     .timeline-list {
@@ -374,11 +382,16 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
     }
 
     .btn-sm:active { transform: scale(0.97); }
     .btn-sm.primary { background: var(--accent); border-color: var(--accent); color: #052e16; }
     .btn-sm.blue { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+    .btn-sm.amber { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
     .btn-sm.danger { background: var(--rose-soft); border-color: var(--rose); color: var(--rose); }
 
     /* Pair & Exercise Cards */
@@ -407,6 +420,15 @@
       font-size: 14px;
       font-weight: 600;
       font-family: inherit;
+      margin-bottom: 8px;
+    }
+
+    .ex-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
       margin-bottom: 8px;
     }
 
@@ -442,7 +464,7 @@
 
     .set-row {
       display: grid;
-      grid-template-columns: 32px 1fr 1fr 68px 34px;
+      grid-template-columns: 32px 1fr 1fr 62px 34px;
       gap: 6px;
       align-items: center;
     }
@@ -571,12 +593,38 @@
     .breath-cue { font-size: 15px; font-weight: 700; }
     .breath-sec { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
 
+    /* Save Form Grid */
+    .save-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .field-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .duration-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
     /* Feel Selector */
     .feel-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin: 10px 0;
+      margin: 8px 0 10px;
     }
 
     .feel-btn {
@@ -624,11 +672,177 @@
     }
 
     /* History list */
-    .hist-item {
-      padding: 10px 0;
-      border-bottom: 1px solid rgba(51, 65, 85, 0.6);
+    .hist-card {
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
     }
-    .hist-item:last-child { border-bottom: none; }
+    .hist-card:last-child { margin-bottom: 0; }
+
+    .hist-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(51, 65, 85, 0.5);
+    }
+
+    /* Modals / Bottom Sheets */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-radius: 18px 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+      .modal-sheet {
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        max-height: 86vh;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.6);
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .modal-close {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      min-width: 32px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-body {
+      padding: 14px 16px calc(18px + var(--safe-bottom));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .guide-section {
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .guide-section h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--blue);
+    }
+
+    .guide-section.cues h3 { color: var(--accent); }
+    .guide-section.targets h3 { color: var(--amber); }
+    .guide-switch-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .guide-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 14px;
+      color: #e2e8f0;
+    }
+
+    .guide-list li {
+      margin-bottom: 6px;
+    }
+    .guide-list li:last-child { margin-bottom: 0; }
+
+    /* Detail & Edit Tables */
+    .detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .detail-table th, .detail-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.6);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .detail-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .edit-ex-box {
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .edit-set-row {
+      display: grid;
+      grid-template-columns: 28px 1fr 1fr 64px 30px;
+      gap: 6px;
+      align-items: center;
+      margin-top: 6px;
+    }
 
     /* Bottom Navigation */
     .bottom-nav {
@@ -675,11 +889,14 @@
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
-      z-index: 90;
+      z-index: 120;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s;
       white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .toast.show { opacity: 1; }
 
@@ -691,6 +908,60 @@
       flex-wrap: wrap;
     }
 
+    .limit-alert-banner {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.35;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1px solid var(--amber);
+      background: var(--amber-soft);
+      color: #fde68a;
+    }
+    .limit-alert-banner.show { display: flex; }
+    .limit-alert-banner.reached {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+      color: #fecdd3;
+    }
+    .session-pill.warn {
+      border-color: var(--amber);
+      color: #fde68a;
+    }
+    .session-pill.reached {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+      color: #fecdd3;
+    }
+    .limit-config-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .warmup-note-box {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
     .alert-box {
       background: var(--rose-soft);
       border: 1px solid rgba(244, 63, 94, 0.45);
@@ -698,7 +969,7 @@
       border-radius: 10px;
       padding: 10px 12px;
       font-size: 13px;
-      margin-top: 8px;
+      margin-bottom: 10px;
       display: none;
     }
   </style>
@@ -711,7 +982,7 @@
         <span class="brand-dot"></span>
         <span>План А/Б</span>
       </div>
-      <div class="session-pill">
+      <div id="sessionPill" class="session-pill">
         <span id="sessionClock">00:00</span>
         <span class="muted" id="sessionLimitLabel">/ 65:00</span>
         <button id="sessionToggleBtn" type="button">Старт</button>
@@ -733,6 +1004,14 @@
     <div class="limit-bar">
       <div id="limitBarFill" class="limit-bar-fill"></div>
     </div>
+
+    <div id="limitAlertBanner" class="limit-alert-banner" role="alert">
+      <div id="limitAlertText" style="flex:1;font-weight:600;"></div>
+      <div style="display:flex;gap:5px;flex-shrink:0;">
+        <button id="btnLimitExtend10" class="btn-sm" type="button">+10м</button>
+        <button id="btnLimitDismiss" class="btn-sm" type="button">Ок</button>
+      </div>
+    </div>
   </header>
 
   <div id="toast" class="toast">Сохранено</div>
@@ -749,7 +1028,7 @@
         <div class="time-picker-row">
           <div>
             <div style="font-weight:700;font-size:14px;">Время старта в зале</div>
-            <div class="muted" style="font-size:12px;">Пересчитает все этапы и режим дня</div>
+            <div class="muted" style="font-size:12px;">Пересчитает этапы и длительность при сохранении</div>
           </div>
           <div style="display:flex;align-items:center;gap:6px;">
             <input id="startTimeInput" class="time-input" type="time" value="18:30" />
@@ -757,29 +1036,47 @@
           </div>
         </div>
 
-        <div id="timelineList" class="timeline-list"></div>
+        <div class="limit-config-row">
+          <div>
+            <div style="font-weight:600;font-size:13px;">Предупреждение о лимите</div>
+            <div class="muted" style="font-size:11px;">Сигнал за 5 мин и при достижении лимита</div>
+          </div>
+          <select id="limitSettingSelect" class="select-in" style="padding:5px 8px;font-size:13px;">
+            <option value="plan" selected>По плану</option>
+            <option value="60">60 мин</option>
+            <option value="65">65 мин</option>
+            <option value="70">70 мин</option>
+            <option value="75">75 мин</option>
+            <option value="0">Выкл</option>
+          </select>
+        </div>
 
+        <div id="timelineList" class="timeline-list"></div>
         <div id="dayHints" class="day-hints"></div>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Разминка без коврика</h2>
-            <div class="muted">Стоя, у стены и у скамьи · <span id="warmupClockRange">00–10 мин</span></div>
+            <h2 class="card-title">Разминка на тренажерах</h2>
+            <div class="muted">Эллипс + один кроссовер с канатом · <span id="warmupClockRange">00–10 мин</span></div>
           </div>
           <button id="btnResetWarmup" class="btn-sm" type="button">Сброс</button>
         </div>
 
         <div id="warmupList"></div>
 
+        <div class="warmup-note-box">
+          <div><strong style="color:var(--text);">Если кроссовер занят:</strong> замените блок на кроссовере на 1×10 на гиперэкстензии 45° без веса + 1×10 легких разминочных в первом тренажере.</div>
+          <div><strong style="color:var(--text);">Исключить в разминке:</strong> тренажер скручиваний корпуса (Rotary Torso), сгибания на пресс с весом (Abdominal Crunch) и гребной тренажер.</div>
+        </div>
+
         <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
           <div class="muted" style="margin-bottom:6px;">Быстрые таймеры для разминки:</div>
           <div class="mini-timers">
-            <button class="btn-sm blue" type="button" data-quick-timer="240" data-quick-label="Разогрев 4 мин">⏱ 4 мин разогрев</button>
-            <button class="btn-sm blue" type="button" data-quick-timer="25" data-quick-label="Боковая планка 25с">⏱ 25 сек планка</button>
-            <button class="btn-sm blue" type="button" data-quick-timer="30" data-quick-label="Боковая планка 30с">⏱ 30 сек планка</button>
-            <button class="btn-sm blue" type="button" data-quick-timer="120" data-quick-label="Мяч у стены 2 мин">⏱ 2 мин мяч</button>
+            <button class="btn-sm blue" type="button" data-quick-timer="300" data-quick-label="Эллипс 5 мин">⏱ 5 мин эллипс</button>
+            <button class="btn-sm blue" type="button" data-quick-timer="180" data-quick-label="Блок кроссовера 3 мин">⏱ 3 мин кроссовер</button>
+            <button class="btn-sm blue" type="button" data-quick-timer="120" data-quick-label="Разминочный подход 2 мин">⏱ 2 мин 1-й подход</button>
           </div>
         </div>
       </div>
@@ -812,10 +1109,14 @@
             <h2 class="card-title" id="cardioTitle">Кардио Зона 2</h2>
             <div class="muted" id="cardioSubtitle">Будни вечером · 40–60 мин</div>
           </div>
-          <span class="badge badge-blue" id="cardioClockBadge">19:10–19:30</span>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+            <span class="badge badge-blue" id="cardioClockBadge">19:10–19:30</span>
+            <button id="btnCardioGuide" class="btn-sm blue" type="button">📖 Техника и показатели</button>
+          </div>
         </div>
 
         <div id="cardioDesc" class="muted" style="margin-bottom:8px;"></div>
+        <div id="cardioTargetsStrip" class="day-hints" style="margin-top:0;margin-bottom:10px;"></div>
 
         <div id="intervalConfig" style="display:none;margin-bottom:10px;">
           <div class="row-flex" style="background:var(--surface-2);padding:8px 10px;border-radius:10px;">
@@ -862,7 +1163,10 @@
             <h2 class="card-title">Дыхание и переключение</h2>
             <div class="muted" id="breathSubtitle">Только носом · вдох 4с → плавный выдох</div>
           </div>
-          <span class="badge badge-accent" id="breathClockBadge">5 мин</span>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+            <span class="badge badge-accent" id="breathClockBadge">5 мин</span>
+            <button id="btnBreathGuide" class="btn-sm blue" type="button">📖 Техника</button>
+          </div>
         </div>
 
         <div class="row-flex" style="margin-bottom:8px;">
@@ -893,6 +1197,21 @@
           <h2 class="card-title">Завершить и сохранить</h2>
           <span class="badge badge-muted">Локально на телефоне</span>
         </div>
+
+        <div class="save-meta-grid">
+          <div class="field-box">
+            <label class="field-label" for="saveDateInput">Дата тренировки</label>
+            <input id="saveDateInput" class="date-input" type="date" />
+          </div>
+          <div class="field-box">
+            <label class="field-label" for="saveDurationInput">Длительность (мин)</label>
+            <div class="duration-row">
+              <input id="saveDurationInput" class="num-in" type="number" min="1" max="300" value="65" />
+              <button id="btnRecalcDuration" class="btn-sm" type="button" title="Пересчитать длительность">↻</button>
+            </div>
+          </div>
+        </div>
+        <div id="durationSourceHint" class="muted" style="font-size:12px;margin-bottom:10px;"></div>
 
         <div class="muted">Самочувствие спины и общий тонус:</div>
         <div class="feel-grid">
@@ -961,6 +1280,48 @@
     </div>
   </div>
 
+  <!-- MODAL: Exercise Technique & Machine Setup -->
+  <div id="guideModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="guideModalTitle" class="modal-title">Техника выполнения</h2>
+          <div id="guideModalSub" class="muted" style="font-size:12px;margin-top:2px;"></div>
+        </div>
+        <button id="guideModalClose" class="modal-close" type="button" aria-label="Закрыть">✕</button>
+      </div>
+      <div id="guideModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: History Detail View -->
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="detailModalTitle" class="modal-title">Детали тренировки</h2>
+          <div id="detailModalSub" class="muted" style="font-size:12px;margin-top:2px;"></div>
+        </div>
+        <button id="detailModalClose" class="modal-close" type="button" aria-label="Закрыть">✕</button>
+      </div>
+      <div id="detailModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Edit Saved Workout -->
+  <div id="editModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Редактирование тренировки</h2>
+          <div class="muted" style="font-size:12px;margin-top:2px;">Измените время, длительность, заметки или подходы</div>
+        </div>
+        <button id="editModalClose" class="modal-close" type="button" aria-label="Закрыть">✕</button>
+      </div>
+      <div id="editModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
   <!-- Bottom Navigation -->
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="timing" type="button">
@@ -985,7 +1346,7 @@
     (() => {
       'use strict';
 
-      // Isolated LocalStorage keys for GitHub Pages domain safety
+      // Keep same prefix as v1 so existing saved workouts and weights stay intact
       const STORAGE_PREFIX = 'ab_workout_tracker_v1_';
       const KEYS = {
         prefs: STORAGE_PREFIX + 'prefs',
@@ -995,10 +1356,108 @@
       };
 
       const WARMUP_ITEMS = [
-        { id: 'w1', rel: '00–04 мин', title: 'Разогрев: ходьба в подъем 3–5% или эллипс', vol: '4 мин' },
-        { id: 'w2', rel: '04–06 мин', title: 'Мобильность: «Лук и стрела» у стены (ближнее колено прижато) + круги бедром у стойки', vol: 'По 8/стор + по 8/ногу' },
-        { id: 'w3', rel: '06–08 мин', title: 'Кор у скамьи: «Птица-собака» руками на скамье (пауза 2с) + боковая планка предплечьем на скамье', vol: '2×8/стор + 2×20–30с/стор' },
-        { id: 'w4', rel: '08–10 мин', title: 'Координация: мяч у стены (бросок одной рукой, ловля другой + короткий шаг в сторону)', vol: '2 мин' }
+        {
+          id: 'w1',
+          rel: '00–05 мин',
+          title: 'Эллипс с активной работой руками (уровень 2–4)',
+          vol: '5 мин',
+          guide: {
+            setup: [
+              'Встаньте на эллипс, выберите легкое сопротивление (уровень 2–4) и возьмитесь за подвижные поручни.',
+              'Стопы полностью прижаты к педалям (пятки не отрываются).'
+            ],
+            technique: [
+              'Двигайтесь плавно 5 минут, активно подключая руки — это дает мягкое естественное вращение грудного отдела и разогревает тазобедренные суставы без ударной нагрузки.',
+              'Дышите ровно через нос, корпус держите вертикально.'
+            ],
+            cues: [
+              'Цель — поднять температуру тела и разогреть суставы без усталости.',
+              'Комфортный пульс к концу 5-й минуты: ~105–115 уд/мин.'
+            ]
+          }
+        },
+        {
+          id: 'w2',
+          rel: '05–06 мин',
+          title: 'Кроссовер (ролик вверху): пуловер прямыми руками с канатом',
+          vol: '1×10–12 · 10–15 кг',
+          guide: {
+            setup: [
+              'Установите ролик кроссовера в верхнее положение и прицепите канатную рукоять (она останется на всю разминку).',
+              'Поставьте легкий вес 10–15 кг, отойдите на 2 шага назад, слегка наклоните прямой корпус вперед (~15–20°), колени мягкие.'
+            ],
+            technique: [
+              'Соберите пресс, чтобы поясница оставалась ровной и не прогибалась.',
+              'На выдохе опустите почти прямые руки по широкой дуге вниз к бедрам, слегка разводя концы каната внизу и сжимая широчайшие.',
+              'На вдохе плавно верните руки вверх до приятного раскрытия груди и плеч.'
+            ],
+            cues: [
+              'Отлично включает мышцы кора и широчайшие в нейтральной пояснице без скручиваний.',
+              'Не торопитесь: 10–12 плавных подконтрольных повторений.'
+            ]
+          }
+        },
+        {
+          id: 'w3',
+          rel: '06–07 мин',
+          title: 'Кроссовер (ролик на уровне груди): легкий жим Паллофа тем же канатом',
+          vol: '1×8/стор · 5–7,5 кг',
+          guide: {
+            setup: [
+              'Опустите ролик на уровень солнечного сплетения, не снимая канат. Сбросьте вес до 5–7,5 кг (1 плитка).',
+              'Сложите оба конца каната вместе в ладонях у центра груди, встаньте боком к блоку и отойдите на 2 шага в сторону.'
+            ],
+            technique: [
+              'Напрягите пресс и ягодицы, выровняйте плечи.',
+              'На выдохе плавно выжмите руки строго вперед, удержите паузу 2 секунды, сопротивляясь скручиванию корпуса, и верните к груди.',
+              'Выполните по 8 повторений на каждую сторону.'
+            ],
+            cues: [
+              'Мгновенно активирует глубокие стабилизаторы корпуса и косые мышцы перед силовой.',
+              'Не задерживайте дыхание и не поворачивайте плечи в сторону троса.'
+            ]
+          }
+        },
+        {
+          id: 'w4',
+          rel: '07–08 мин',
+          title: 'Кроссовер (ролик внизу): легкая тяга каната между ног (Pull-Through)',
+          vol: '1×10 · 10–12,5 кг',
+          guide: {
+            setup: [
+              'Опустите ролик в самое нижнее положение, поставьте легкий вес 10–12,5 кг.',
+              'Встаньте спиной к блоку, пропустите канат между ног и сделайте 2 шага вперед. Стопы чуть шире плеч, колени слегка присогнуты.'
+            ],
+            technique: [
+              'Держите руки прямыми и прижатыми к бедрам (руками не тянем).',
+              'На вдохе отведите таз далеко назад с идеально ровной спиной, на выдохе выпрямитесь за счет сжатия ягодиц. 10 плавных повторений.'
+            ],
+            cues: [
+              'Безопасно разогревает тазобедренный шарнир и включает ягодицы перед работой на ноги.',
+              'В верхней точке не отклоняйтесь назад и не прогибайте поясницу.'
+            ]
+          }
+        },
+        {
+          id: 'w5',
+          rel: '08–10 мин',
+          title: 'Разминочный подход в первом упражнении дня',
+          vol: '1×10 · ~50% веса',
+          guide: {
+            setup: [
+              'Перейдите к первому снаряду Пары 1 выбранного дня (Тренировка А или Б).',
+              'Установите примерно половину вашего рабочего веса (или собственный вес для сплит-приседаний/зашагиваний).'
+            ],
+            technique: [
+              'Сделайте 1 спокойный подход на 10 повторений в полной рабочей амплитуде, проверяя положение стоп, спины и дыхание.',
+              'Отдохните 45–60 секунд, поставьте рабочий вес и переходите к Паре 1.'
+            ],
+            cues: [
+              'Готовит целевые суставы, связки и нервную систему конкретно к первому движению дня.',
+              'Если кроссовер был занят, добавьте перед этим 1×10 на гиперэкстензии 45° без веса.'
+            ]
+          }
+        }
       ];
 
       const PLANS = {
@@ -1018,20 +1477,53 @@
                     name: '№1 Сплит-приседания с гантелями',
                     badge: 'Приоритет №1 · Баланс',
                     targetReps: '8–10/ногу',
+                    defaultReps: 10,
                     maxRep: 10,
                     startWeight: '0 → 6–10 кг/руку',
                     defaultWeight: 6,
-                    note: 'Корпус слегка наклонен вперед, спина ровная. Первую неделю можно с 0 кг для настройки баланса.'
+                    unit: 'повт',
+                    note: 'Корпус слегка наклонен вперед, спина ровная. Первую неделю можно с 0 кг для настройки баланса.',
+                    guide: {
+                      setup: [
+                        'Возьмите гантели в обе руки вдоль корпуса (на первой неделе можно делать без веса).',
+                        'Встаньте в широкий шаг: передняя стопа полностью на полу, задняя стоит на носке примерно в 70–90 см позади. Ширина между стопами — на ширине таза (как на рельсах, не на одной линии).'
+                      ],
+                      technique: [
+                        'Слегка наклоните прямой корпус вперед (10–15°), чтобы нагрузить ягодицу и квадрицепс передней ноги.',
+                        'На вдохе плавно опускайтесь вниз (2–3 сек), пока заднее колено не окажется в 2–3 см от пола.',
+                        'На выдохе мощно вытолкните себя вверх через середину стопы и пятку передней ноги.'
+                      ],
+                      cues: [
+                        'Переднее колено движется строго по линии второго пальца стопы, не заваливается внутрь.',
+                        'Поясница нейтральная, без прогиба при подъеме. Вес ~80% на передней ноге.'
+                      ]
+                    }
                   },
                   {
                     id: 'step_squat_a',
                     name: '№2 Technogym Step / Squat (приседания)',
                     badge: 'Резерв',
                     targetReps: '10–12',
+                    defaultReps: 10,
                     maxRep: 12,
                     startWeight: '25–35 кг',
                     defaultWeight: 25,
-                    note: 'Не глубже параллели бедра с полом, таз не подкручивать, живот собран.'
+                    unit: 'повт',
+                    note: 'Не глубже параллели бедра с полом, таз не подкручивать, живот собран.',
+                    guide: {
+                      setup: [
+                        'Схема 3 на табличке тренажера (правая картинка). Установите стартовый вес 25–35 кг на стеке.',
+                        'Встаньте на платформу двумя ногами на ширине плеч, носки разверните на 15–20° наружу. Возьмитесь за нижние рукояти тросов или закрепите пояс/рукояти по инструкции станции.'
+                      ],
+                      technique: [
+                        'Соберите корпус (легкое напряжение пресса), отведите таз слегка назад и плавно присядьте на вдохе.',
+                        'Остановитесь на уровне параллели бедер с полом (или чуть выше) и на выдохе выпрямите ноги, сжимая ягодицы вверху.'
+                      ],
+                      cues: [
+                        'Не садитесь глубже точки, где таз начинает подкручиваться вниз.',
+                        'Пятки плотно прижаты к платформе, колени направлены по носкам.'
+                      ]
+                    }
                   }
                 ]
               },
@@ -1044,20 +1536,55 @@
                     name: '№1 Жим гантелей на наклонной 30°',
                     badge: 'Приоритет №1 · Плечи и спина',
                     targetReps: '8–12',
+                    defaultReps: 10,
                     maxRep: 12,
                     startWeight: '12–16 кг/руку',
                     defaultWeight: 12,
-                    note: 'Стопы плотно в пол, без сильного прогиба, локти под углом ~45° к корпусу.'
+                    unit: 'повт',
+                    note: 'Стопы плотно в пол, без сильного прогиба, локти под углом ~45° к корпусу.',
+                    guide: {
+                      setup: [
+                        'Выставьте спинку скамьи под углом 30° (обычно 2-е или 3-е деление от горизонтали — не слишком вертикально). Сиденье слегка наклоните вверх, чтобы не сползать.',
+                        'Сядьте с гантелями на коленях, плотно поставьте стопы на пол. Откиньтесь на спинку, одновременно подбросив гантели коленями к плечам.'
+                      ],
+                      technique: [
+                        'Сведите и слегка опустите лопатки к скамье, разверните кисти чуть внутрь (угол локтей ~45° к корпусу).',
+                        'На вдохе плавно опускайте гантели к наружному краю груди (2–3 сек) до легкого растяжения грудных.',
+                        'На выдохе выжмите гантели вверх по легкой дуге, не сталкивая их друг с другом в верхней точке.'
+                      ],
+                      cues: [
+                        'Не выгибайте поясницу в сильный «мост» — таз и нижняя часть спины спокойно опираются на скамью.',
+                        'В конце подхода прижмите гантели к груди, поднимите колени и перекатом сядьте, не бросая вес в стороны.'
+                      ]
+                    }
                   },
                   {
                     id: 'flat_bb_press',
                     name: '№2 Жим штанги лежа без прогиба',
                     badge: 'Резерв',
                     targetReps: '8–10',
+                    defaultReps: 8,
                     maxRep: 10,
                     startWeight: '40–50 кг',
                     defaultWeight: 40,
-                    note: 'Стопы на подставке или краю скамьи, средний хват, без моста в пояснице.'
+                    unit: 'повт',
+                    note: 'Стопы на подставке или краю скамьи, средний хват, без моста в пояснице.',
+                    guide: {
+                      setup: [
+                        'Лягте на горизонтальную скамью так, чтобы глаза находились прямо под грифом.',
+                        'Поставьте стопы на степ-платформу, пару блинов или прямо на край скамьи, чтобы поясница оставалась плоской и не выгибалась дугой.',
+                        'Возьмитесь за гриф средним хватом (чуть шире плеч, предплечья вертикальны в нижней точке).'
+                      ],
+                      technique: [
+                        'Снимите гриф со стоек на прямые руки над грудью, лопатки слегка сведены.',
+                        'На вдохе подконтрольно опустите гриф к нижней части груди (локти под углом ~45°, не разводите на 90°).',
+                        'На выдохе плавно выжмите штангу вверх без рывка и отрыва таза.'
+                      ],
+                      cues: [
+                        'Оставляйте запас 2–3 повторения — не работайте в отказ.',
+                        'Запястья держите ровно в продолжение предплечий, не заламывайте кисти назад.'
+                      ]
+                    }
                   }
                 ]
               }
@@ -1078,10 +1605,27 @@
                     name: 'Тяга в тренажере с упором в грудь',
                     badge: 'База',
                     targetReps: '10–12',
+                    defaultReps: 10,
                     maxRep: 12,
                     startWeight: '25–40 кг',
                     defaultWeight: 30,
-                    note: 'Плечи опущены вниз, тяните локтями назад, не отрывая грудь от подушки.'
+                    unit: 'повт',
+                    note: 'Плечи опущены вниз, тяните локтями назад, не отрывая грудь от подушки.',
+                    guide: {
+                      setup: [
+                        'Отрегулируйте высоту сиденья так, чтобы верхний край грудной подушки упирался чуть ниже ключиц (не давил на горло и не уходил на живот).',
+                        'Настройте вылет подушки так, чтобы в вытянутом положении вы доставали до рукоятей без сильного скругления спины. Выберите нейтральный хват (ладони друг к другу).'
+                      ],
+                      technique: [
+                        'Плотно прижмите грудь к подушке, опустите плечи вниз от ушей.',
+                        'На выдохе тяните рукояти локтями назад, сводя лопатки вместе. Задержитесь на 1 секунду в пиковой точке.',
+                        'На вдохе плавно верните рукояти вперед за 2–3 секунды до комфортного растяжения спины.'
+                      ],
+                      cues: [
+                        'Грудь не отрывается от подушки на протяжении всего подхода — никаких рывков корпусом.',
+                        'Тяните именно спиной и локтями, а не бицепсами.'
+                      ]
+                    }
                   }
                 ]
               },
@@ -1094,40 +1638,108 @@
                     name: '№1 Тяга каната между ног (Pull-Through)',
                     badge: 'Приоритет №1 · Лучший баланс',
                     targetReps: '10–12',
+                    defaultReps: 12,
                     maxRep: 12,
                     startWeight: '15–25 кг',
                     defaultWeight: 17.5,
-                    note: 'Таз далеко назад с ровной спиной, выпрямление за счет сжатия ягодиц без переразгибания.'
+                    unit: 'повт',
+                    note: 'Таз далеко назад с ровной спиной, выпрямление за счет сжатия ягодиц без переразгибания.',
+                    guide: {
+                      setup: [
+                        'Опустите блок кроссовера в самое нижнее положение и прицепите канатную рукоять.',
+                        'Встаньте спиной к блоку, пропустите канат между ног, возьмитесь за концы каната и сделайте 2–3 уверенных шага вперед до натяжения троса.',
+                        'Стопы чуть шире плеч, колени слегка присогнуты (угол ~15°).'
+                      ],
+                      technique: [
+                        'Руки держите прямыми, плотно прижатыми к внутренней поверхности бедер (руками не тянем!).',
+                        'На вдохе отводите таз далеко назад с идеально ровной спиной, пока не почувствуете хорошее растяжение задней поверхности бедра.',
+                        'На выдохе мощно подайте таз вперед и сожмите ягодицы до полного выпрямления тела.'
+                      ],
+                      cues: [
+                        'В верхней точке стойте ровно, не отклоняйтесь назад и не прогибайте поясницу.',
+                        'Движение идет строго в тазобедренном суставе (шарнир), а не за счет сгибания спины.'
+                      ]
+                    }
                   },
                   {
                     id: 'b_stance_rdl',
                     name: '№2 Румынская тяга в разножке (B-Stance RDL)',
                     badge: 'Приоритет №2 · Сила и стабильность',
                     targetReps: '8–10/ногу',
+                    defaultReps: 10,
                     maxRep: 10,
                     startWeight: '8–12 кг/руку',
                     defaultWeight: 8,
-                    note: 'Задняя нога на носке для баланса (~80% веса на передней). Гантели вплотную вдоль бедра.'
+                    unit: 'повт',
+                    note: 'Задняя нога на носке для баланса (~80% веса на передней). Гантели вплотную вдоль бедра.',
+                    guide: {
+                      setup: [
+                        'Возьмите гантели в обе руки, держите их перед бедрами. Сведите лопатки и зафиксируйте корпус.',
+                        'Одну ногу оставьте опорной (слегка мягкое колено), а вторую поставьте на шаг назад на носок чисто для равновесия (~80% веса на передней стопе).'
+                      ],
+                      technique: [
+                        'На вдохе плавно отводите таз назад, скользя гантелями вплотную вдоль передней ноги.',
+                        'Опускайтесь до середины голени (чуть ниже колена), пока сохраняется идеально ровная спина и ощущается натяжение задней поверхности бедра.',
+                        'На выдохе выпрямитесь за счет ягодицы опорной ноги.'
+                      ],
+                      cues: [
+                        'Не опускайтесь слишком низко за счет округления поясницы — амплитуда ограничена гибкостью бедра.',
+                        'Таз держите ровно, не перекашивайте его в сторону задней ноги.'
+                      ]
+                    }
                   },
                   {
                     id: 'rear_kick',
                     name: '№3 Technogym Rear Kick',
                     badge: 'Приоритет №3 · Мягкий вечерний',
                     targetReps: '10–12/ногу',
+                    defaultReps: 12,
                     maxRep: 12,
                     startWeight: '5–15 диски / 15–25 блок',
                     defaultWeight: 15,
-                    note: 'Плотно прижмите корпус к подушке, толкайте пяткой, останавливайтесь до прогиба в пояснице.'
+                    unit: 'повт',
+                    note: 'Плотно прижмите корпус к подушке, толкайте пяткой, останавливайтесь до прогиба в пояснице.',
+                    guide: {
+                      setup: [
+                        'Установите легкий вес (5–15 кг на штырях или 15–25 кг на блочном стеке).',
+                        'Обопритесь грудью и предплечьями на наклонную подушку, возьмитесь за рукояти. Опорную стопу поставьте устойчиво на платформу, рабочую стопу (пятку/середину) уприте в подвижный рычаг.'
+                      ],
+                      technique: [
+                        'Слегка напрягите пресс, плотно прижав нижние ребра к подушке.',
+                        'На выдохе плавно вытолкните платформу назад пяткой (1–2 сек) до плотного сжатия ягодицы, сделайте паузу 1 секунду.',
+                        'На вдохе подконтрольно верните ногу в исходное положение, не отпуская вес рывком.'
+                      ],
+                      cues: [
+                        'Останавливайте движение назад ровно до момента, пока поясница остается неподвижной — не задирайте ногу за счет прогиба.',
+                        'Меняйте ноги сразу без отдыха, чтобы уложиться в тайминг пары.'
+                      ]
+                    }
                   },
                   {
                     id: 'hyperext_glute',
                     name: '№4 Гиперэкстензия 45° (акцент на ягодицы)',
                     badge: 'Резерв №4',
                     targetReps: '12',
+                    defaultReps: 12,
                     maxRep: 12,
                     startWeight: '0 кг',
                     defaultWeight: 0,
-                    note: 'Носки развернуты наружу на 30–45°, подъем ровно до прямой линии тела.'
+                    unit: 'повт',
+                    note: 'Носки развернуты наружу на 30–45°, подъем ровно до прямой линии тела.',
+                    guide: {
+                      setup: [
+                        'Отрегулируйте высоту передней подушки так, чтобы ее верхний край был строго на уровне сгиба бедер (ниже тазовых костей, не упирался в живот).',
+                        'Упритесь пятками в задние валики и разверните носки наружу на 30–45° для большего включения ягодиц.'
+                      ],
+                      technique: [
+                        'Скрестите руки на груди, слегка прижмите подбородок к груди (верх спины чуть мягкий).',
+                        'На вдохе плавно опуститесь вниз с контролем, на выдохе поднимитесь строго до прямой линии тела за счет сжатия ягодиц.'
+                      ],
+                      cues: [
+                        'Никакого переразгибания вверх выше прямой линии ног и корпуса.',
+                        'Работайте плавно без инерции и рывков.'
+                      ]
+                    }
                   }
                 ]
               }
@@ -1148,10 +1760,27 @@
                     name: 'Тяга каната к лицу (Face Pulls)',
                     badge: 'Профилактика плеч',
                     targetReps: '12–15',
+                    defaultReps: 15,
                     maxRep: 15,
                     startWeight: '10–15 кг',
                     defaultWeight: 12.5,
-                    note: 'Тяните канат ко лбу, разворачивая кисти и плечи наружу без раскачки корпуса.'
+                    unit: 'повт',
+                    note: 'Тяните канат ко лбу, разворачивая кисти и плечи наружу без раскачки корпуса.',
+                    guide: {
+                      setup: [
+                        'Установите блок кроссовера на уровне лица или верхней части груди, прикрепите канатную рукоять.',
+                        'Возьмитесь за канат хватом сверху или нейтральным (большие пальцы направлены к себе), отойдите на 2 шага назад. Можно поставить одну ногу чуть вперед для устойчивости.'
+                      ],
+                      technique: [
+                        'На выдохе тяните середину каната прямо ко лбу, разводя концы каната в стороны.',
+                        'В конечной точке кисти должны оказаться чуть дальше назад, чем локти (поза «двойной бицепс») — пауза 1–2 секунды.',
+                        'На вдохе плавно вытяните руки вперед, не проваливая плечи вверх к ушам.'
+                      ],
+                      cues: [
+                        'Вес не должен перетягивать вас вперед; если корпус раскачивается — снизьте нагрузку.',
+                        'Ключевое движение — именно разворот плеч наружу, а не просто тяга руками.'
+                      ]
+                    }
                   }
                 ]
               },
@@ -1164,10 +1793,27 @@
                     name: 'Жим Паллофа в кроссовере',
                     badge: 'Стабилизация кора',
                     targetReps: '10–12/стор',
+                    defaultReps: 10,
                     maxRep: 12,
                     startWeight: '7,5–12,5 кг',
                     defaultWeight: 10,
-                    note: 'Стоя боком к блоку, выжимайте рукоять вперед и держите паузу 2 сек, сопротивляясь скручиванию.'
+                    unit: 'повт',
+                    note: 'Стоя боком к блоку, выжимайте рукоять вперед и держите паузу 2 сек, сопротивляясь скручиванию.',
+                    guide: {
+                      setup: [
+                        'Установите ролик кроссовера на уровне солнечного сплетения, прицепите одиночную D-рукоять.',
+                        'Встаньте строго боком к блоку, возьмите рукоять двумя руками у центра груди и отойдите на 2 шага в сторону до ощутимого натяжения троса. Стопы чуть шире плеч, колени мягкие.'
+                      ],
+                      technique: [
+                        'Напрягите пресс и ягодицы, плечи опущены и выровнены.',
+                        'На выдохе плавно выжмите рукоять строго вперед перед центром груди на прямые руки.',
+                        'Удержите паузу 2 секунды, не позволяя тросу развернуть корпус вбок, затем верните руки к груди.'
+                      ],
+                      cues: [
+                        'Руки движутся по прямой линии от центра груди, не смещаются в сторону блока.',
+                        'Повторите на обе стороны равное число раз.'
+                      ]
+                    }
                   }
                 ]
               }
@@ -1190,20 +1836,53 @@
                     name: '№1 Technogym Step / Squat (зашагивания)',
                     badge: 'Приоритет №1 · Стабильность',
                     targetReps: '10/ногу',
+                    defaultReps: 10,
                     maxRep: 10,
                     startWeight: '15–25 кг',
                     defaultWeight: 20,
-                    note: 'Левая или средняя схема тренажера. Подъем за счет опорной ноги, корпус ровный.'
+                    unit: 'повт',
+                    note: 'Левая или средняя схема тренажера. Подъем за счет опорной ноги, корпус ровный.',
+                    guide: {
+                      setup: [
+                        'Схема 1 или 2 на табличке тренажера (левая/средняя картинки). Выставьте стартовый вес 15–25 кг.',
+                        'Поставьте рабочую стопу полностью на платформу/ступень, возьмитесь за рукояти тросов в естественном положении.'
+                      ],
+                      technique: [
+                        'Слегка наклоните прямой корпус вперед над опорной ногой.',
+                        'На выдохе плавно поднимитесь вверх строго за счет усилия опорной ноги, не подпрыгивая и не толкаясь задней стопой.',
+                        'На вдохе подконтрольно опуститесь вниз (2–3 сек), мягко коснувшись пола задней ногой.'
+                      ],
+                      cues: [
+                        'Колено опорной ноги держите стабильно по линии стопы, не заваливайте внутрь.',
+                        'Сделайте все 10 повторений на одну ногу, затем сразу 10 на другую.'
+                      ]
+                    }
                   },
                   {
                     id: 'box_step_up',
                     name: '№2 Зашагивания на тумбу с гантелями',
                     badge: 'Резерв',
                     targetReps: '10/ногу',
+                    defaultReps: 10,
                     maxRep: 10,
                     startWeight: '0 → 4–8 кг/руку',
                     defaultWeight: 4,
-                    note: 'Высота чуть ниже колена. Не отталкивайтесь задней ногой от пола.'
+                    unit: 'повт',
+                    note: 'Высота чуть ниже колена. Не отталкивайтесь задней ногой от пола.',
+                    guide: {
+                      setup: [
+                        'Выберите устойчивую тумбу или скамью высотой чуть ниже вашего колена (35–45 см).',
+                        'Возьмите легкие гантели в руки (в первую неделю можно без веса). Поставьте рабочую стопу полностью на тумбу.'
+                      ],
+                      technique: [
+                        'Перенесите вес тела на верхнюю ногу, слегка наклонив прямой корпус вперед.',
+                        'На выдохе выпрямите опорную ногу и поднимитесь на тумбу. На вдохе медленно опуститесь обратно (2–3 сек).'
+                      ],
+                      cues: [
+                        'Носок задней ноги можно слегка поднять на себя при отрыве — это убирает привычку отталкиваться от пола.',
+                        'Держите таз ровно, без завала в сторону.'
+                      ]
+                    }
                   }
                 ]
               },
@@ -1216,20 +1895,53 @@
                     name: '№1 Тяга верхнего блока',
                     badge: 'Приоритет №1',
                     targetReps: '8–12',
+                    defaultReps: 10,
                     maxRep: 12,
                     startWeight: '35–45 кг',
                     defaultWeight: 40,
-                    note: 'Нейтральный или умеренно широкий хват, плавное вытяжение вверх в верхней точке.'
+                    unit: 'повт',
+                    note: 'Нейтральный или умеренно широкий хват, плавное вытяжение вверх в верхней точке.',
+                    guide: {
+                      setup: [
+                        'Отрегулируйте валики для коленей так, чтобы бедра были плотно зафиксированы под ними.',
+                        'Выберите параллельную (нейтральную) рукоять шириной плеч или прямой гриф умеренно широким хватом (примерно в 1,3 раза шире плеч).'
+                      ],
+                      technique: [
+                        'Слегка отклоните прямой корпус назад (на 10–15°), грудь раскрыта.',
+                        'На выдохе сначала опустите лопатки вниз, затем потяните рукоять к верхней части груди, направляя локти вниз к корпусу.',
+                        'На вдохе плавно отпустите рукоять вверх до полного комфортного вытяжения рук.'
+                      ],
+                      cues: [
+                        'Не раскачивайтесь поясницей назад, чтобы сорвать вес.',
+                        'Плечи в нижней точке опущены вниз, шея свободна.'
+                      ]
+                    }
                   },
                   {
                     id: 'gravitron_pullup',
                     name: '№2 Подтягивания в гравитроне',
                     badge: 'Альтернатива',
                     targetReps: '8–12',
+                    defaultReps: 10,
                     maxRep: 12,
                     startWeight: 'Противовес 25–35 кг',
                     defaultWeight: 30,
-                    note: 'Указывайте вес противовеса (чем меньше цифра, тем выше нагрузка).'
+                    unit: 'повт',
+                    note: 'Указывайте вес противовеса (чем меньше цифра, тем выше нагрузка).',
+                    guide: {
+                      setup: [
+                        'Поставьте противовес 25–35 кг (чем больше цифра, тем легче подтягиваться).',
+                        'Возьмитесь за параллельные (нейтральные) или умеренно широкие рукояти, аккуратно встаньте коленями или стопами на платформу.'
+                      ],
+                      technique: [
+                        'Опустите плечи вниз и на выдохе плавно подтяните грудь к рукоятям, сводя лопатки.',
+                        'На вдохе медленно опуститесь вниз (2–3 сек) до почти полного выпрямления рук.'
+                      ],
+                      cues: [
+                        'Корпус держите собранным, без раскачки ногами и прогиба в пояснице.',
+                        'Для прогрессии постепенно уменьшайте противовес на 2,5–5 кг.'
+                      ]
+                    }
                   }
                 ]
               }
@@ -1250,10 +1962,27 @@
                     name: 'Жим гантелей сидя (угол 75°)',
                     badge: 'База',
                     targetReps: '10–12',
+                    defaultReps: 10,
                     maxRep: 12,
                     startWeight: '8–12 кг/руку',
                     defaultWeight: 10,
-                    note: 'Нейтральный хват (ладони друг к другу), спина и поясница плотно прижаты к спинке.'
+                    unit: 'повт',
+                    note: 'Нейтральный хват (ладони друг к другу), спина и поясница плотно прижаты к спинке.',
+                    guide: {
+                      setup: [
+                        'Установите спинку скамьи почти вертикально — на 1 деление ниже 90° (примерно 75–80°).',
+                        'Сядьте плотно к спинке, стопы уверенно на полу. Поднимите гантели к плечам нейтральным хватом (ладони смотрят друг на друга, локти слегка выведены вперед).'
+                      ],
+                      technique: [
+                        'Соберите пресс, чтобы нижние ребра не задирались вверх.',
+                        'На выдохе выжмите гантели вверх почти до полного выпрямления рук.',
+                        'На вдохе плавно опустите гантели к плечам за 2–3 секунды.'
+                      ],
+                      cues: [
+                        'Поясница плотно прижата к спинке скамьи на всем движении — не прогибайтесь, если стало тяжело.',
+                        'Нейтральный хват бережет плечевые суставы и исключает лишний дискомфорт.'
+                      ]
+                    }
                   }
                 ]
               },
@@ -1266,10 +1995,27 @@
                     name: 'Сгибание ног сидя в тренажере',
                     badge: 'Задняя бедра',
                     targetReps: '10–12',
+                    defaultReps: 12,
                     maxRep: 12,
                     startWeight: '25–35 кг',
                     defaultWeight: 25,
-                    note: 'Таз плотно прижат к сиденью, плавный возврат валика 2–3 секунды.'
+                    unit: 'повт',
+                    note: 'Таз плотно прижат к сиденью, плавный возврат валика 2–3 секунды.',
+                    guide: {
+                      setup: [
+                        'Отрегулируйте спинку так, чтобы ось вращения тренажера (красная точка) совпадала с вашим коленным суставом.',
+                        'Нижний валик поставьте строго над пятками (на нижней части голени). Плотно опустите верхний прижимной валик на бедра сразу выше коленей.'
+                      ],
+                      technique: [
+                        'Возьмитесь за рукояти, носки слегка натяните на себя.',
+                        'На выдохе плавно согните ноги под себя до конца комфортной амплитуды, задержитесь на 1 секунду.',
+                        'На вдохе медленно (2–3 сек) верните ноги в исходное положение.'
+                      ],
+                      cues: [
+                        'Не отрывайте таз и поясницу от спинки при усилии.',
+                        'Контролируйте обратную фазу — не бросайте плитки стека.'
+                      ]
+                    }
                   }
                 ]
               }
@@ -1290,10 +2036,27 @@
                     name: 'Гиперэкстензия 45°',
                     badge: 'Стабилизация спины',
                     targetReps: '12',
+                    defaultReps: 12,
                     maxRep: 12,
                     startWeight: '0 кг (первые 4–6 нед)',
                     defaultWeight: 0,
-                    note: 'Подушка строго на уровне бедер. Подъем до прямой линии тела за счет ягодиц, без прогиба.'
+                    unit: 'повт',
+                    note: 'Подушка строго на уровне бедер. Подъем до прямой линии тела за счет ягодиц, без прогиба.',
+                    guide: {
+                      setup: [
+                        'Отрегулируйте высоту подушки так, чтобы ее верхний край приходился ровно на линию сгиба бедер — вы должны свободно наклоняться в тазобедренном суставе, не упираясь животом.',
+                        'Плотно зафиксируйте голени под задними валиками, стопы параллельно.'
+                      ],
+                      technique: [
+                        'Сложите руки крестом на груди, вытяните шею в одну линию со спиной (взгляд в пол перед собой).',
+                        'На вдохе плавно опуститесь вниз с ровной спиной (до угла ~60–70°).',
+                        'На выдохе сожмите ягодицы и поднимите корпус строго до одной прямой линии с ногами.'
+                      ],
+                      cues: [
+                        'Останавливайтесь точно на прямой линии — не прогибайтесь вверх.',
+                        'Первые 4–6 недель работайте строго с собственным весом (0 кг).'
+                      ]
+                    }
                   }
                 ]
               },
@@ -1306,10 +2069,27 @@
                     name: 'Прогулка фермера с 1 гантелью',
                     badge: 'Анти-наклон и хват',
                     targetReps: '25–30 м/руку',
+                    defaultReps: 25,
                     maxRep: 30,
                     startWeight: '14–20 кг',
                     defaultWeight: 16,
-                    note: 'Идите ровно, плечи строго на одном уровне, не заваливаясь на бок.'
+                    unit: 'м',
+                    note: 'Идите ровно, плечи строго на одном уровне, не заваливаясь на бок.',
+                    guide: {
+                      setup: [
+                        'Выберите свободный проход в зале длиной 12–15 метров (туда и обратно = ~25–30 м).',
+                        'Возьмите одну гантель (или гирю) в руку, поднимая ее с ровной спиной за счет ног. Вторую руку слегка отведите в сторону для баланса.'
+                      ],
+                      technique: [
+                        'Выровняйте плечи строго горизонтально, макушкой тянитесь вверх, напрягите пресс.',
+                        'Идите ровным уверенным шагом 25–30 метров, дыша спокойно и не позволяя весу наклонить вас в сторону.',
+                        'Переложите снаряд в другую руку и пройдите ту же дистанцию.'
+                      ],
+                      cues: [
+                        'Не поднимайте плечо вверх к уху и не отклоняйтесь корпусом в противоположную сторону.',
+                        'В поле «Повт/м» записывайте дистанцию в метрах на каждую руку (например, 25 или 30).'
+                      ]
+                    }
                   }
                 ]
               }
@@ -1318,49 +2098,157 @@
         ]
       };
 
+      // Lookup maps for all variants
+      const ALL_VARIANTS = {};
+      ['A', 'B'].forEach(planKey => {
+        PLANS[planKey].forEach(pair => {
+          pair.exercises.forEach(ex => {
+            ex.variants.forEach(v => {
+              ALL_VARIANTS[v.id] = { ...v, plan: planKey };
+            });
+          });
+        });
+      });
+
+      const CARDIO_GUIDES = {
+        z2: {
+          title: 'Кардио Зона 2 — техника и показатели',
+          subtitle: '20 мин · Ровный аэробный темп и восстановление',
+          metrics: [
+            { val: '120–135', lbl: 'Пульс (уд/мин)' },
+            { val: '4–5 / 10', lbl: 'Усилие (RPE)' },
+            { val: 'Полные фразы', lbl: 'Тест речи' }
+          ],
+          targets: [
+            'Целевой пульс: 120–135 уд/мин (~65–75% от максимума). Если пульс стабильно уходит выше 140 — чуть уменьшите уклон или скорость.',
+            'Тест речи: вы можете спокойно произнести полное предложение на выдохе, но петь уже трудно.',
+            'Дыхание: ровное, преимущественно носом (или вдох носом, мягкий выдох ртом) без задыхания.',
+            'Длительность: 20 минут в одном ровном темпе без финишных рывков.'
+          ],
+          setup: [
+            'Беговая дорожка: уклон 4–6%, скорость 5,0–5,5 км/ч. Не держитесь за поручни — это снимает часть работы и портит осанку.',
+            'Эллипс: сопротивление уровня 4–7, плавный каденс 55–65 об/мин, стопы полностью прижаты к педалям.',
+            'Велотренажер с прямой посадкой: седло на уровне тазобедренного сустава (в нижней точке колено чуть согнуто ~10–15°), корпус вертикально.'
+          ],
+          technique: [
+            'Первые 3 минуты плавно поднимайте пульс до рабочей зоны 120–135, затем удерживайте его ровно.',
+            'Держите спину прямой, грудную клетку раскрытой, взгляд вперед (не опускайте голову вниз в телефон).',
+            'На дорожке идите мягким перекатом с пятки на носок без тяжелого топанья.'
+          ],
+          cues: [
+            'Главная ошибка — крутить или идти слишком тяжело (145+ уд/мин): вечером это перегружает нервную систему и ухудшает сон.',
+            'Сразу после 20 минут перейдите к 5 минутам спокойного дыхания сидя.'
+          ]
+        },
+        intervals: {
+          title: 'Интервалы (выходной) — техника и показатели',
+          subtitle: '12–15 мин · Вело с прямой спиной или эллипс',
+          metrics: [
+            { val: '150–165', lbl: 'Пик ЧСС (работа)' },
+            { val: '125–135', lbl: 'Сброс ЧСС (отдых)' },
+            { val: '8 / 10', lbl: 'Усилие (RPE)' }
+          ],
+          targets: [
+            'Разогрев (3 мин): пульс 110–125 уд/мин, усилие 3–4/10, каденс 70–80 об/мин.',
+            'Рабочий отрезок (45–60 сек): целевой пульс 150–165 уд/мин (~80–90% от максимума), усилие 8/10 — говорить можно только короткими словами. Не загоняйте себя в 175+ и отказ.',
+            'Инерция пульса: на 1-м отрезке пульс часто успевает дойти только до 140–145 — это нормально. Держите усилие 8/10, а в зону 150–165 пульс выйдет ко 2–3-му отрезку.',
+            'Восстановление (90–120 сек): пульс должен упасть примерно до 125–135 уд/мин. Если не падает ниже 140–145 — чуть снизьте сопротивление или переключите отдых на 120 сек.',
+            'Заминка (3 мин): плавное снижение пульса ниже 120 уд/мин.'
+          ],
+          setup: [
+            'Тренажер: строго велотренажер с вертикальной посадкой (без низкого наклона к рулю) или эллипс — без ударной нагрузки.',
+            'Велотренажер: седло так, чтобы в нижней точке колено оставалось слегка мягким. Подберите заранее 2 уровня: рабочий (усилие 8/10 на каденсе 85–95 об/мин) и легкий для отдыха (каденс 60–70).',
+            'Эллипс: на ускорении добавляйте 4–6 ступеней сопротивления (темп 65–75 об/мин), на отдыхе сбрасывайте почти до минимума.'
+          ],
+          technique: [
+            'На ускорении работайте мощно ногами, сохраняя корпус ровным — не раскачивайте плечи и не округляйте спину к рулю.',
+            'Пресс умеренно собран, плечи опущены от ушей, кисти держат рукояти без перенапряжения шеи.',
+            'Во время отдыха НЕ останавливайтесь полностью — продолжайте легкое вращение педалей для быстрого восстановления пульса.'
+          ],
+          cues: [
+            'Проводите интервалы не чаще 1 раза в неделю и только утром или днем (не вечером).',
+            'Если не выспались или чувствуете накопленную усталость — нажмите «Заменить на Зону 2».'
+          ]
+        }
+      };
+
+      const BREATH_GUIDE = {
+        title: 'Дыхание и переключение — техника',
+        subtitle: '3–5 мин после кардио · Снижение пульса и разгрузка нервной системы',
+        metrics: [
+          { val: '4 сек', lbl: 'Вдох носом' },
+          { val: '6–8 сек', lbl: 'Плавный выдох' },
+          { val: '< 100', lbl: 'Пульс в конце' }
+        ],
+        targets: [
+          'Ритм: вдох 4 секунды → плавный непрерывный выдох 6, 7 или 8 секунд (выберите комфортную длину без нехватки воздуха).',
+          'Длительность: 5 минут в будни вечером (для быстрого переключения ко сну) и 3 минуты в выходной.',
+          'Ориентир эффекта: к концу блока пульс опускается ниже 95–100 уд/мин, а дыхание становится тихим и ровным.'
+        ],
+        setup: [
+          'Сядьте ровно на скамью или стул, стопы на полу, ладони свободно на бедрах.',
+          'Уберите рабочие чаты и уведомления — смотрите на круг-подсказку или прикройте глаза.'
+        ],
+        technique: [
+          'Вдыхайте мягко через нос, сначала расширяя нижние ребра и живот (плечи остаются спокойными и не поднимаются).',
+          'Выдыхайте плавно носом (или через слегка сложенные губы), равномерно растягивая воздух на все 6–8 секунд без резкого сброса.'
+        ],
+        cues: [
+          'Если появляется нехватка воздуха или легкое головокружение — переключите выдох на 6 секунд и дышите чуть менее глубоко.',
+          'Удлиненный выдох включает режим восстановления и помогает быстрее перейти к спокойному вечеру.'
+        ]
+      };
+
       // State
       let state = {
         plan: 'A',
         mode: 'evening', // 'evening' | 'weekend'
         startTime: '18:30',
-        selectedVariants: {}, // slotId -> variantId
-        warmupDone: {}, // w1 -> bool
-        sets: {}, // variantId -> [{w, r, rir, done}, ...]
+        selectedVariants: {},
+        warmupDone: {},
+        sets: {},
         feel: 'ok',
         exhaleSec: 7,
-        weekendUseZ2: false
+        weekendUseZ2: false,
+        // Persistent timestamp-based stopwatch
+        sessionRunning: false,
+        sessionStartedAt: null,
+        sessionAccumulatedSec: 0,
+        // Time limit warning settings & session alert state
+        limitSetting: 'plan', // 'plan' | '60' | '65' | '70' | '75' | '0'
+        limitExtraMin: 0,
+        limitWarned5: false,
+        limitWarnedReached: false,
+        limitBannerDismissedLevel: 0, // 0 none, 1 pre-warn dismissed, 2 reached dismissed
+        startTimeAnchorDate: null
       };
 
-      let lastWeights = {}; // variantId -> { w, r, readyUp }
+      let lastWeights = {};
       let history = [];
+      let manualDurationOverride = false;
 
-      // Session timer
-      let sessionSec = 0;
-      let sessionRunning = false;
-      let sessionInterval = null;
-
-      // Rest / quick timer
+      // Intervals
+      let sessionTickInterval = null;
       let restLeft = 0;
       let restInterval = null;
 
-      // Cardio timer
       let cardioRunning = false;
       let cardioInterval = null;
       let cardioTimeline = [];
       let cardioIdx = 0;
       let cardioPhaseLeft = 0;
 
-      // Breathing timer
       let breathRunning = false;
       let breathInterval = null;
       let breathTotalLeft = 300;
       let breathPhase = 'inhale';
       let breathPhaseLeft = 4;
 
-      // Wake Lock
       let wakeLock = null;
+      let editingHistoryId = null;
+      let editingDraft = null;
 
-      // Audio beep (offline Web Audio API)
+      // Audio beep
       let audioCtx = null;
       function beep(freq = 880, dur = 0.14, count = 1) {
         try {
@@ -1400,12 +2288,20 @@
         } catch (e) {}
       }
 
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
       function showToast(msg) {
         const el = document.getElementById('toast');
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove('show'), 2000);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
       }
 
       function fmtMMSS(sec) {
@@ -1413,6 +2309,21 @@
         const m = String(Math.floor(s / 60)).padStart(2, '0');
         const r = String(s % 60).padStart(2, '0');
         return `${m}:${r}`;
+      }
+
+      function todayIso() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function formatRuDate(dateIso, timeStr) {
+        if (!dateIso) return timeStr || '';
+        const parts = dateIso.split('-');
+        if (parts.length !== 3) return dateIso;
+        return `${parts[2]}.${parts[1]}.${parts[0]}${timeStr ? ', ' + timeStr : ''}`;
       }
 
       function parseStartMinutes(hhmm) {
@@ -1428,22 +2339,153 @@
         return `${h}:${m}`;
       }
 
+      function getNowClock() {
+        const now = new Date();
+        return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function getPlannedTotalMin() {
+        const isWeekend = state.mode === 'weekend';
+        const useIntervals = isWeekend && !state.weekendUseZ2;
+        const cardioDur = useIntervals ? getIntervalTotalMin() : 20;
+        const breathDur = isWeekend ? 3 : 5;
+        return 40 + cardioDur + breathDur;
+      }
+
+      // Timestamp-based elapsed session time (never freezes when phone sleeps)
+      function getElapsedSessionSec() {
+        let total = Number(state.sessionAccumulatedSec) || 0;
+        if (state.sessionRunning && state.sessionStartedAt) {
+          total += Math.max(0, Math.floor((Date.now() - state.sessionStartedAt) / 1000));
+        }
+        return total;
+      }
+
+      // Smart duration calculation (fixes the 1-minute bug)
+      function computeSuggestedDuration() {
+        const elapsedSec = getElapsedSessionSec();
+        if (elapsedSec >= 60) {
+          return {
+            minutes: Math.round(elapsedSec / 60),
+            source: `По секундомеру (${fmtMMSS(elapsedSec)})`
+          };
+        }
+
+        const now = new Date();
+        const nowMins = now.getHours() * 60 + now.getMinutes();
+        const startMins = parseStartMinutes(state.startTime);
+        let diff = nowMins - startMins;
+        // Handle crossing midnight (e.g. started 23:30, saved 00:35)
+        if (diff < -720) diff += 1440;
+
+        if (diff >= 5 && diff <= 300) {
+          return {
+            minutes: diff,
+            source: `От времени старта (${state.startTime}) до сейчас (${getNowClock()})`
+          };
+        }
+
+        const planned = getPlannedTotalMin();
+        return {
+          minutes: planned,
+          source: `По плану тренировки (${planned} мин — можно изменить вручную)`
+        };
+      }
+
+      function refreshSaveDuration(force = false) {
+        const input = document.getElementById('saveDurationInput');
+        const hint = document.getElementById('durationSourceHint');
+        const calc = computeSuggestedDuration();
+        if (force || !manualDurationOverride) {
+          input.value = calc.minutes;
+          hint.textContent = calc.source;
+        }
+      }
+
       function getVariant(ex) {
         const chosen = state.selectedVariants[ex.slotId];
         return ex.variants.find(v => v.id === chosen) || ex.variants[0];
       }
 
+      function parseNumericDefault(val, fallback) {
+        const n = parseFloat(val);
+        return isNaN(n) ? fallback : n;
+      }
+
+      // Every set always gets numeric defaults for Weight, Reps/m, and RIR
       function getSetsForVariant(variant) {
-        if (!state.sets[variant.id]) {
-          const prev = lastWeights[variant.id];
-          const w = prev ? prev.w : variant.defaultWeight;
+        const prev = lastWeights[variant.id];
+        const defW = prev !== undefined ? parseNumericDefault(prev.w, variant.defaultWeight) : variant.defaultWeight;
+        const defR = prev && prev.lastRep ? parseNumericDefault(prev.lastRep, variant.defaultReps) : variant.defaultReps;
+        const defRir = 2;
+
+        if (!state.sets[variant.id] || !Array.isArray(state.sets[variant.id])) {
           state.sets[variant.id] = [
-            { w: w, r: '', rir: '2-3', done: false },
-            { w: w, r: '', rir: '2-3', done: false },
-            { w: w, r: '', rir: '2-3', done: false }
+            { w: defW, r: defR, rir: defRir, done: false },
+            { w: defW, r: defR, rir: defRir, done: false },
+            { w: defW, r: defR, rir: defRir, done: false }
           ];
+        } else {
+          // Upgrade any legacy blank fields from v1 drafts into clean numeric defaults
+          state.sets[variant.id].forEach(s => {
+            if (s.w === '' || s.w === null || s.w === undefined) s.w = defW;
+            if (s.r === '' || s.r === null || s.r === undefined) s.r = defR;
+            if (s.rir === '' || s.rir === null || s.rir === undefined || s.rir === '2-3') s.rir = defRir;
+          });
         }
         return state.sets[variant.id];
+      }
+
+      // Normalize v1 or v2 history entries into structured format
+      function normalizeHistoryEntry(entry) {
+        const copy = JSON.parse(JSON.stringify(entry));
+        if (!copy.dateIso || !copy.startTime) {
+          // Try parsing "DD.MM.YYYY, HH:MM"
+          const m = String(copy.date || '').match(/(\d{2})\.(\d{2})\.(\d{4})(?:,\s*(\d{2}:\d{2}))?/);
+          if (m) {
+            copy.dateIso = copy.dateIso || `${m[3]}-${m[2]}-${m[1]}`;
+            copy.startTime = copy.startTime || m[4] || '18:30';
+          } else {
+            copy.dateIso = copy.dateIso || todayIso();
+            copy.startTime = copy.startTime || '18:30';
+          }
+        }
+        copy.durationMin = parseNumericDefault(copy.durationMin, 60);
+        copy.plan = copy.plan || 'A';
+        copy.mode = copy.mode || 'Вечер (Зона 2)';
+        copy.feel = copy.feel || 'ok';
+        copy.notes = copy.notes || '';
+        copy.exercises = (copy.exercises || []).map(ex => {
+          if (Array.isArray(ex.details) && ex.details.length) {
+            return {
+              variantId: ex.variantId || '',
+              name: ex.name,
+              sets: ex.sets || ex.details.map(d => `${d.w}×${d.r}`).join(', '),
+              details: ex.details.map(d => ({
+                w: parseNumericDefault(d.w, 0),
+                r: parseNumericDefault(d.r, 10),
+                rir: parseNumericDefault(d.rir, 2)
+              }))
+            };
+          }
+          // Parse legacy v1 string like "6×10, 6×10, 6×10"
+          const parsed = [];
+          const chunks = String(ex.sets || '').split(',').map(s => s.trim()).filter(Boolean);
+          chunks.forEach(ch => {
+            const parts = ch.split(/[×xX*]/);
+            const w = parseNumericDefault(parts[0], 0);
+            const r = parseNumericDefault(parts[1], 10);
+            parsed.push({ w, r, rir: 2 });
+          });
+          if (!parsed.length) parsed.push({ w: 0, r: 10, rir: 2 });
+          return {
+            variantId: ex.variantId || '',
+            name: ex.name,
+            sets: parsed.map(d => `${d.w}×${d.r}`).join(', '),
+            details: parsed
+          };
+        });
+        return copy;
       }
 
       // Persistence
@@ -1454,13 +2496,22 @@
           state.mode = prefs.mode || 'evening';
           state.startTime = prefs.startTime || '18:30';
           state.selectedVariants = prefs.selectedVariants || {};
-          state.exhaleSec = prefs.exhaleSec || 7;
+          state.exhaleSec = parseNumericDefault(prefs.exhaleSec, 7);
+          state.limitSetting = prefs.limitSetting !== undefined ? String(prefs.limitSetting) : 'plan';
         }
         const draft = safeRead(KEYS.draft, null);
         if (draft) {
           state.warmupDone = draft.warmupDone || {};
           state.sets = draft.sets || {};
           state.feel = draft.feel || 'ok';
+          state.sessionRunning = !!draft.sessionRunning;
+          state.sessionStartedAt = draft.sessionStartedAt || null;
+          state.sessionAccumulatedSec = Number(draft.sessionAccumulatedSec) || 0;
+          state.limitExtraMin = Number(draft.limitExtraMin) || 0;
+          state.limitWarned5 = !!draft.limitWarned5;
+          state.limitWarnedReached = !!draft.limitWarnedReached;
+          state.limitBannerDismissedLevel = Number(draft.limitBannerDismissedLevel) || 0;
+          state.startTimeAnchorDate = draft.startTimeAnchorDate || null;
         }
         lastWeights = safeRead(KEYS.weights, {});
         history = safeRead(KEYS.history, []);
@@ -1472,7 +2523,8 @@
           mode: state.mode,
           startTime: state.startTime,
           selectedVariants: state.selectedVariants,
-          exhaleSec: state.exhaleSec
+          exhaleSec: state.exhaleSec,
+          limitSetting: state.limitSetting
         });
       }
 
@@ -1480,11 +2532,18 @@
         safeWrite(KEYS.draft, {
           warmupDone: state.warmupDone,
           sets: state.sets,
-          feel: state.feel
+          feel: state.feel,
+          sessionRunning: state.sessionRunning,
+          sessionStartedAt: state.sessionStartedAt,
+          sessionAccumulatedSec: state.sessionAccumulatedSec,
+          limitExtraMin: state.limitExtraMin,
+          limitWarned5: state.limitWarned5,
+          limitWarnedReached: state.limitWarnedReached,
+          limitBannerDismissedLevel: state.limitBannerDismissedLevel,
+          startTimeAnchorDate: state.startTimeAnchorDate
         });
       }
 
-      // Request persistent storage on Android Chrome
       async function requestPersistence() {
         const badge = document.getElementById('persistStatusBadge');
         if (navigator.storage && navigator.storage.persist) {
@@ -1522,6 +2581,211 @@
         }
       }
 
+      // Modal Helpers
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+        document.body.classList.add('modal-open');
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+        if (!document.querySelector('.modal-backdrop.open')) {
+          document.body.classList.remove('modal-open');
+        }
+      }
+
+      function openGuideModal(title, subtitle, guide, options = {}) {
+        document.getElementById('guideModalTitle').textContent = title;
+        document.getElementById('guideModalSub').textContent = subtitle || '';
+        const body = document.getElementById('guideModalBody');
+
+        const switchHtml = options.cardioMode
+          ? `<div class="guide-switch-row">
+              <button class="btn-sm ${options.cardioMode === 'z2' ? 'primary' : ''}" type="button" data-cardio-guide-tab="z2">Зона 2 (вечер)</button>
+              <button class="btn-sm ${options.cardioMode === 'intervals' ? 'primary' : ''}" type="button" data-cardio-guide-tab="intervals">Интервалы (выходной)</button>
+            </div>`
+          : '';
+
+        const metricsHtml = (guide.metrics && guide.metrics.length)
+          ? `<div class="day-hints" style="margin-top:0;margin-bottom:10px;">
+              ${guide.metrics.map(m => `
+                <div class="hint-box">
+                  <div class="hint-val">${escapeHtml(m.val)}</div>
+                  <div class="hint-lbl">${escapeHtml(m.lbl)}</div>
+                </div>
+              `).join('')}
+            </div>`
+          : '';
+
+        const targetsHtml = (guide.targets && guide.targets.length)
+          ? `<div class="guide-section targets">
+              <h3>Целевые показатели и пульс</h3>
+              <ul class="guide-list">${guide.targets.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+            </div>`
+          : '';
+
+        body.innerHTML = `
+          ${switchHtml}
+          ${metricsHtml}
+          ${targetsHtml}
+          <div class="guide-section">
+            <h3>Настройка тренажера и исходное положение</h3>
+            <ul class="guide-list">${(guide.setup || []).map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+          </div>
+          <div class="guide-section">
+            <h3>Техника выполнения</h3>
+            <ul class="guide-list">${(guide.technique || []).map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+          </div>
+          <div class="guide-section cues">
+            <h3>Контроль техники и акценты</h3>
+            <ul class="guide-list">${(guide.cues || []).map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+          </div>
+        `;
+
+        if (options.cardioMode) {
+          body.querySelectorAll('[data-cardio-guide-tab]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const m = btn.dataset.cardioGuideTab;
+              const g = CARDIO_GUIDES[m];
+              openGuideModal(g.title, g.subtitle, g, { cardioMode: m });
+            });
+          });
+        }
+
+        openModal('guideModal');
+      }
+
+      function getActiveLimitMin() {
+        if (state.limitSetting === '0') return 0;
+        const base = state.limitSetting === 'plan'
+          ? getPlannedTotalMin()
+          : (parseInt(state.limitSetting, 10) || getPlannedTotalMin());
+        return base + (Number(state.limitExtraMin) || 0);
+      }
+
+      // Check elapsed seconds from stopwatch OR (if stopwatch unused) from today's active startTime
+      function getEffectiveElapsedForLimitSec() {
+        const swSec = getElapsedSessionSec();
+        if (swSec > 0) return swSec;
+
+        const hasActivity = Object.values(state.warmupDone).some(Boolean)
+          || Object.values(state.sets).some(list => Array.isArray(list) && list.some(s => s.done))
+          || state.startTimeAnchorDate === todayIso();
+
+        if (!hasActivity) return 0;
+
+        const now = new Date();
+        const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+        const startSec = parseStartMinutes(state.startTime) * 60;
+        let diff = nowSec - startSec;
+        if (diff < -43200) diff += 86400; // crossed midnight
+        if (diff >= 60 && diff <= 10800) return diff;
+        return 0;
+      }
+
+      function checkTimeLimitWarning() {
+        const banner = document.getElementById('limitAlertBanner');
+        const textEl = document.getElementById('limitAlertText');
+        const pill = document.getElementById('sessionPill');
+        const limitMin = getActiveLimitMin();
+
+        if (!limitMin) {
+          banner.classList.remove('show', 'reached');
+          pill.classList.remove('warn', 'reached');
+          return;
+        }
+
+        const elapsedSec = getEffectiveElapsedForLimitSec();
+        const limitSec = limitMin * 60;
+        const preWarnSec = Math.max(60, limitSec - 300); // 5 minutes before limit
+
+        if (elapsedSec >= limitSec) {
+          const elapsedMin = Math.floor(elapsedSec / 60);
+          const overMin = elapsedMin - limitMin;
+          pill.classList.remove('warn');
+          pill.classList.add('reached');
+
+          if (!state.limitWarnedReached) {
+            state.limitWarnedReached = true;
+            state.limitWarned5 = true;
+            saveDraft();
+            beep(780, 0.18, 3);
+            showToast(`⏰ Лимит ${limitMin} мин достигнут`);
+          }
+
+          if (state.limitBannerDismissedLevel < 2) {
+            banner.classList.add('show', 'reached');
+            textEl.textContent = overMin > 0
+              ? `⏰ Лимит превышен (+${overMin} мин · идет ${elapsedMin}-я мин). Завершайте и переходите к дыханию.`
+              : `⏰ Лимит времени достигнут (${limitMin} мин). Завершайте подход и переходите к заминке.`;
+          } else {
+            banner.classList.remove('show');
+          }
+        } else if (elapsedSec >= preWarnSec) {
+          const leftMin = Math.max(1, Math.ceil((limitSec - elapsedSec) / 60));
+          pill.classList.remove('reached');
+          pill.classList.add('warn');
+
+          if (!state.limitWarned5) {
+            state.limitWarned5 = true;
+            saveDraft();
+            beep(660, 0.14, 1);
+          }
+
+          if (state.limitBannerDismissedLevel < 1) {
+            banner.classList.add('show');
+            banner.classList.remove('reached');
+            textEl.textContent = `⏳ До лимита (${limitMin} мин) осталось ~${leftMin} мин — готовьтесь к завершению.`;
+          } else {
+            banner.classList.remove('show');
+          }
+        } else {
+          pill.classList.remove('warn', 'reached');
+          banner.classList.remove('show', 'reached');
+        }
+      }
+
+      // Session Stopwatch UI Sync
+      function updateSessionClockUI() {
+        const sec = getElapsedSessionSec();
+        const effSec = getEffectiveElapsedForLimitSec();
+        document.getElementById('sessionClock').textContent = fmtMMSS(sec);
+        const btn = document.getElementById('sessionToggleBtn');
+        btn.textContent = state.sessionRunning ? 'Пауза' : 'Старт';
+        btn.classList.toggle('running', state.sessionRunning);
+
+        const activeLimitMin = getActiveLimitMin();
+        const displayLimitMin = activeLimitMin || getPlannedTotalMin();
+        document.getElementById('sessionLimitLabel').textContent = `/ ${displayLimitMin}:00`;
+
+        const limitSec = displayLimitMin * 60;
+        const pct = Math.min(100, (effSec / limitSec) * 100);
+        const bar = document.getElementById('limitBarFill');
+        bar.style.width = `${pct}%`;
+        if (activeLimitMin && effSec >= limitSec) {
+          bar.style.background = 'var(--rose)';
+        } else if (activeLimitMin && effSec >= Math.max(60, limitSec - 300)) {
+          bar.style.background = 'var(--amber)';
+        } else {
+          bar.style.background = 'var(--accent)';
+        }
+
+        checkTimeLimitWarning();
+      }
+
+      function ensureSessionTicker() {
+        clearInterval(sessionTickInterval);
+        // Always run a lightweight 1s tick when stopwatch runs, or 15s background check for startTime-based limit warnings
+        const stepMs = state.sessionRunning ? 1000 : 15000;
+        sessionTickInterval = setInterval(() => {
+          updateSessionClockUI();
+          if (!state.sessionRunning || getElapsedSessionSec() % 60 === 0) {
+            renderTimeline();
+            refreshSaveDuration(false);
+          }
+        }, stepMs);
+      }
+
       // Render Timeline & Warmup
       function renderTimeline() {
         const base = parseStartMinutes(state.startTime);
@@ -1532,12 +2796,15 @@
         const totalMin = 40 + cardioDur + breathDur;
 
         document.getElementById('totalDurationBadge').textContent = `${totalMin} мин`;
-        document.getElementById('sessionLimitLabel').textContent = `/ ${totalMin}:00`;
+        const activeLim = getActiveLimitMin();
+        document.getElementById('sessionLimitLabel').textContent = `/ ${activeLim || totalMin}:00`;
+        const optPlan = document.querySelector('#limitSettingSelect option[value="plan"]');
+        if (optPlan) optPlan.textContent = `По плану (${totalMin} мин)`;
         document.getElementById('startTimeInput').value = state.startTime;
         document.getElementById('warmupClockRange').textContent = `${addMinsToClock(base, 0)}–${addMinsToClock(base, 10)}`;
 
         const blocks = [
-          { s: 0, e: 10, title: 'Разминка без коврика', desc: 'Разогрев 4м · Мобильность 2м · Кор 2м · Мяч 2м' },
+          { s: 0, e: 10, title: 'Разминка на тренажерах', desc: 'Эллипс 5м · Кроссовер (канат) 3м · 1-й разминочный 2м' },
           { s: 10, e: 20, title: `Пара 1 (Тренировка ${state.plan})`, desc: PLANS[state.plan][0].label.replace('Пара 1 · ', '') + ' · 3 круга' },
           { s: 20, e: 30, title: `Пара 2 (Тренировка ${state.plan})`, desc: PLANS[state.plan][1].label.replace('Пара 2 · ', '') + ' · 3 круга' },
           { s: 30, e: 40, title: `Пара 3 (Тренировка ${state.plan})`, desc: PLANS[state.plan][2].label.replace('Пара 3 · ', '') + ' · 3 круга' },
@@ -1545,7 +2812,7 @@
             s: 40,
             e: 40 + cardioDur,
             title: useIntervals ? `Интервалы (${cardioDur} мин)` : 'Кардио Зона 2 (20 мин)',
-            desc: useIntervals ? 'Вело с прямой спиной или эллипс · усилие 8/10' : 'Ходьба в горку 4–6% / эллипс · пульс ~120–135'
+            desc: useIntervals ? 'Вело/эллипс · пик ЧСС 150–165 · отдых 125–135' : 'Ходьба в горку 4–6% / эллипс · ЧСС 120–135'
           },
           {
             s: 40 + cardioDur,
@@ -1555,10 +2822,10 @@
           }
         ];
 
-        const curMin = Math.floor(sessionSec / 60);
+        const curMin = Math.floor(getElapsedSessionSec() / 60);
         const listEl = document.getElementById('timelineList');
         listEl.innerHTML = blocks.map(b => {
-          const active = sessionRunning && curMin >= b.s && curMin < b.e;
+          const active = state.sessionRunning && curMin >= b.s && curMin < b.e;
           return `
             <div class="timeline-item ${active ? 'highlight' : ''}">
               <div>
@@ -1573,7 +2840,6 @@
           `;
         }).join('');
 
-        // Day hints around workout
         const hintsEl = document.getElementById('dayHints');
         if (!isWeekend) {
           hintsEl.innerHTML = `
@@ -1607,7 +2873,6 @@
           `;
         }
 
-        // Update cardio/breath badges
         document.getElementById('cardioClockBadge').textContent = `${addMinsToClock(base, 40)}–${addMinsToClock(base, 40 + cardioDur)}`;
         document.getElementById('breathClockBadge').textContent = `${breathDur} мин · ${addMinsToClock(base, 40 + cardioDur)}–${addMinsToClock(base, totalMin)}`;
       }
@@ -1620,11 +2885,14 @@
             <div class="check-item">
               <button class="check-box ${checked ? 'checked' : ''}" type="button" data-warmup="${item.id}" aria-label="Отметить">${checked ? '✓' : ''}</button>
               <div class="check-text ${checked ? 'done' : ''}" style="flex:1;">
-                <div style="display:flex;justify-content:space-between;gap:6px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
                   <strong style="font-size:13px;color:var(--blue);">${item.rel}</strong>
-                  <span class="badge badge-muted">${item.vol}</span>
+                  <div style="display:flex;gap:5px;align-items:center;">
+                    <span class="badge badge-muted">${item.vol}</span>
+                    <button class="btn-sm blue" type="button" data-warmup-guide="${item.id}" style="padding:3px 7px;font-size:11px;">📖 Техника</button>
+                  </div>
                 </div>
-                <div style="font-size:14px;margin-top:2px;">${item.title}</div>
+                <div style="font-size:14px;margin-top:4px;">${item.title}</div>
               </div>
             </div>
           `;
@@ -1636,6 +2904,15 @@
             state.warmupDone[id] = !state.warmupDone[id];
             saveDraft();
             renderWarmup();
+          });
+        });
+
+        el.querySelectorAll('[data-warmup-guide]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const item = WARMUP_ITEMS.find(w => w.id === btn.dataset.warmupGuide);
+            if (item && item.guide) {
+              openGuideModal(item.title, `Разминка · ${item.rel} · ${item.vol}`, item.guide);
+            }
           });
         });
       }
@@ -1653,6 +2930,8 @@
             const sets = getSetsForVariant(v);
             const prev = lastWeights[v.id];
             const showUpTip = prev && prev.readyUp;
+            const allDone = sets.every(s => s.done);
+            const repColLabel = v.unit === 'м' ? 'Метры' : 'Повт';
 
             const selectorHtml = ex.variants.length > 1
               ? `<select class="variant-select" data-slot="${ex.slotId}">
@@ -1663,9 +2942,9 @@
             const setsHtml = sets.map((s, idx) => `
               <div class="set-row">
                 <div class="set-num">#${idx + 1}</div>
-                <input class="num-in" type="number" step="0.5" inputmode="decimal" placeholder="кг" value="${s.w !== '' && s.w !== undefined ? s.w : ''}" data-vid="${v.id}" data-idx="${idx}" data-field="w" />
-                <input class="num-in" type="number" inputmode="numeric" placeholder="повт" value="${s.r || ''}" data-vid="${v.id}" data-idx="${idx}" data-field="r" />
-                <input class="num-in" type="text" placeholder="RIR" value="${s.rir || ''}" data-vid="${v.id}" data-idx="${idx}" data-field="rir" />
+                <input class="num-in" type="number" step="0.5" min="0" inputmode="decimal" value="${s.w}" data-vid="${v.id}" data-idx="${idx}" data-field="w" />
+                <input class="num-in" type="number" step="1" min="0" inputmode="numeric" value="${s.r}" data-vid="${v.id}" data-idx="${idx}" data-field="r" />
+                <input class="num-in" type="number" step="1" min="0" max="10" inputmode="numeric" value="${s.rir}" data-vid="${v.id}" data-idx="${idx}" data-field="rir" />
                 <button class="check-box ${s.done ? 'checked' : ''}" type="button" data-vid="${v.id}" data-idx="${idx}" data-toggle-set="1" style="margin:0 auto;">${s.done ? '✓' : ''}</button>
               </div>
             `).join('');
@@ -1673,11 +2952,16 @@
             return `
               <div class="card">
                 ${selectorHtml}
-                <div class="ex-meta">
-                  <span class="badge badge-accent">${v.badge}</span>
-                  <span class="badge badge-blue">3 × ${v.targetReps}</span>
-                  <span class="badge badge-muted">Старт: ${v.startWeight}</span>
-                  ${prev ? `<span class="badge badge-amber">Прошлый: ${prev.w} кг</span>` : ''}
+                <div class="ex-toolbar">
+                  <div class="ex-meta" style="margin-bottom:0;">
+                    <span class="badge badge-accent">${v.badge}</span>
+                    <span class="badge badge-blue">3 × ${v.targetReps}</span>
+                    ${prev ? `<span class="badge badge-amber">Прошлый: ${prev.w} кг</span>` : `<span class="badge badge-muted">Старт: ${v.startWeight}</span>`}
+                  </div>
+                  <div style="display:flex;gap:5px;">
+                    <button class="btn-sm blue" type="button" data-guide-vid="${v.id}">📖 Техника и настройки</button>
+                    <button class="btn-sm ${allDone ? 'primary' : ''}" type="button" data-check-all="${v.id}">${allDone ? '✓ Все' : '✓ Все 3'}</button>
+                  </div>
                 </div>
                 <div class="ex-note">${v.note}</div>
                 <div class="progression-tip" style="display:${showUpTip ? 'block' : 'none'};">
@@ -1687,7 +2971,7 @@
                   <div class="set-row">
                     <div class="set-head">Сет</div>
                     <div class="set-head">Вес (кг)</div>
-                    <div class="set-head">Повт/м</div>
+                    <div class="set-head">${repColLabel}</div>
                     <div class="set-head">RIR</div>
                     <div class="set-head">✓</div>
                   </div>
@@ -1715,7 +2999,30 @@
           });
         });
 
-        // Bind set inputs
+        // Bind technique guide buttons
+        container.querySelectorAll('[data-guide-vid]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const v = ALL_VARIANTS[btn.dataset.guideVid];
+            if (v && v.guide) {
+              openGuideModal(v.name, `Цель: 3 × ${v.targetReps} · Старт: ${v.startWeight}`, v.guide);
+            }
+          });
+        });
+
+        // Bind "check all 3" buttons
+        container.querySelectorAll('[data-check-all]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const vid = btn.dataset.checkAll;
+            const sets = state.sets[vid];
+            if (!sets) return;
+            const nextState = !sets.every(s => s.done);
+            sets.forEach(s => { s.done = nextState; });
+            saveDraft();
+            renderStrength();
+          });
+        });
+
+        // Bind numeric inputs
         container.querySelectorAll('.num-in').forEach(inp => {
           inp.addEventListener('input', () => {
             const { vid, idx, field } = inp.dataset;
@@ -1775,19 +3082,19 @@
       function buildCardioTimeline() {
         const useIntervals = state.mode === 'weekend' && !state.weekendUseZ2;
         if (!useIntervals) {
-          return [{ name: 'Кардио Зона 2', sec: 20 * 60, sub: 'Ровный темп · пульс ~120–135', color: 'var(--blue)' }];
+          return [{ name: 'Кардио Зона 2', sec: 20 * 60, sub: 'Пульс 120–135 · RPE 4–5/10 · разговор полными фразами', color: 'var(--blue)' }];
         }
         const rounds = Number(document.getElementById('ivRounds').value || 5);
         const work = Number(document.getElementById('ivWork').value || 45);
         const rest = Number(document.getElementById('ivRest').value || 90);
-        const tl = [{ name: 'Разогрев', sec: 180, sub: 'Спокойный темп (3 мин)', color: 'var(--blue)' }];
+        const tl = [{ name: 'Разогрев', sec: 180, sub: 'Пульс 110–125 · RPE 3–4/10 · каденс 70–80', color: 'var(--blue)' }];
         for (let i = 1; i <= rounds; i++) {
-          tl.push({ name: `Ускорение ${i}/${rounds}`, sec: work, sub: 'Усилие 8/10 · прямая спина', color: 'var(--amber)' });
+          tl.push({ name: `Ускорение ${i}/${rounds}`, sec: work, sub: 'Цель ЧСС 150–165 (80–90%) · RPE 8/10 · прямая спина', color: 'var(--amber)' });
           if (i < rounds) {
-            tl.push({ name: `Восстановление ${i}/${rounds}`, sec: rest, sub: 'Спокойное вращение', color: 'var(--accent)' });
+            tl.push({ name: `Восстановление ${i}/${rounds}`, sec: rest, sub: 'Сброс ЧСС до 125–135 · RPE 3/10 · легкое вращение', color: 'var(--accent)' });
           }
         }
-        tl.push({ name: 'Заминка', sec: 180, sub: 'Плавное снижение пульса (3 мин)', color: 'var(--blue)' });
+        tl.push({ name: 'Заминка', sec: 180, sub: 'Снижение ЧСС < 120 · спокойное дыхание носом', color: 'var(--blue)' });
         return tl;
       }
 
@@ -1798,14 +3105,24 @@
         document.getElementById('btnCardioSwapZ2').style.display = isWeekend ? 'inline-block' : 'none';
         document.getElementById('btnCardioSwapZ2').textContent = state.weekendUseZ2 ? 'Вернуть интервалы' : 'Заменить на Зону 2';
 
+        const strip = document.getElementById('cardioTargetsStrip');
+        const guideKey = useIntervals ? 'intervals' : 'z2';
+        const g = CARDIO_GUIDES[guideKey];
+        strip.innerHTML = g.metrics.map(m => `
+          <div class="hint-box">
+            <div class="hint-val">${escapeHtml(m.val)}</div>
+            <div class="hint-lbl">${escapeHtml(m.lbl)}</div>
+          </div>
+        `).join('');
+
         if (useIntervals) {
           document.getElementById('cardioTitle').textContent = 'Интервалы (выходной)';
           document.getElementById('cardioSubtitle').textContent = `Вело с прямой спиной или эллипс · ~${getIntervalTotalMin()} мин`;
-          document.getElementById('cardioDesc').textContent = '3 мин разогрев → интенсивные отрезки (8/10) через спокойное вращение → 3 мин заминка. При недосыпе переключите на Зону 2.';
+          document.getElementById('cardioDesc').textContent = '3 мин разогрев (110–125) → отрезки 8/10 (пик 150–165 ко 2–3-му) через отдых (сброс до 125–135) → 3 мин заминка.';
         } else {
           document.getElementById('cardioTitle').textContent = 'Кардио Зона 2';
           document.getElementById('cardioSubtitle').textContent = isWeekend ? 'Спокойный режим · 20 мин' : 'Будни вечером · 20 мин';
-          document.getElementById('cardioDesc').textContent = 'Ходьба в горку (уклон 4–6%), эллипс или вело с прямой спиной. Пульс ~120–135 (можно говорить полными фразами).';
+          document.getElementById('cardioDesc').textContent = 'Ходьба в горку (уклон 4–6%, 5–5,5 км/ч), эллипс или вело с прямой спиной. Держите ровный пульс 120–135.';
         }
 
         if (!cardioRunning) {
@@ -1815,7 +3132,6 @@
           updateCardioDisplay();
         }
 
-        // Breathing duration by mode
         if (!breathRunning) {
           breathTotalLeft = (isWeekend ? 3 : 5) * 60;
           document.getElementById('breathTotalLeft').textContent = fmtMMSS(breathTotalLeft);
@@ -1956,39 +3272,71 @@
       // Save Workout to History
       function saveSession() {
         const pairs = PLANS[state.plan];
-        const loggedExercises = [];
-
+        let anyChecked = false;
         pairs.forEach(pair => {
           pair.exercises.forEach(ex => {
             const v = getVariant(ex);
             const sets = getSetsForVariant(v);
-            const completed = sets.filter(s => s.done || s.r !== '');
+            if (sets.some(s => s.done)) anyChecked = true;
+          });
+        });
+
+        let includeAllDefaults = false;
+        if (!anyChecked) {
+          includeAllDefaults = confirm(
+            'Не отмечен галочкой (✓) ни один подход. Сохранить все упражнения текущего плана с указанными значениями?'
+          );
+          if (!includeAllDefaults) return;
+        }
+
+        const loggedExercises = [];
+        pairs.forEach(pair => {
+          pair.exercises.forEach(ex => {
+            const v = getVariant(ex);
+            const sets = getSetsForVariant(v);
+            const completed = includeAllDefaults ? sets : sets.filter(s => s.done);
             if (completed.length > 0) {
-              const weights = completed.map(s => parseFloat(s.w)).filter(n => !isNaN(n));
-              const reps = completed.map(s => parseInt(s.r, 10)).filter(n => !isNaN(n));
+              const details = completed.map(s => ({
+                w: parseNumericDefault(s.w, v.defaultWeight),
+                r: parseNumericDefault(s.r, v.defaultReps),
+                rir: parseNumericDefault(s.rir, 2)
+              }));
+              const weights = details.map(d => d.w);
+              const reps = details.map(d => d.r);
               const maxW = weights.length ? Math.max(...weights) : v.defaultWeight;
-              const allHitTop = completed.length >= 3 && reps.length >= 3 && reps.every(r => r >= v.maxRep) && state.feel === 'ok';
+              const allHitTop = details.length >= 3 && reps.every(r => r >= v.maxRep) && state.feel === 'ok';
 
               lastWeights[v.id] = {
                 w: maxW,
                 r: reps.join('/'),
+                lastRep: reps[reps.length - 1] || v.defaultReps,
                 readyUp: allHitTop
               };
 
               loggedExercises.push({
+                variantId: v.id,
                 name: v.name,
-                sets: completed.map(s => `${s.w || 0}×${s.r || '-'}`).join(', ')
+                sets: details.map(d => `${d.w}×${d.r}`).join(', '),
+                details
               });
             }
           });
         });
 
+        const dateIso = document.getElementById('saveDateInput').value || todayIso();
+        const durationMin = Math.max(1, parseInt(document.getElementById('saveDurationInput').value, 10) || computeSuggestedDuration().minutes);
+        const warmupCount = Object.values(state.warmupDone).filter(Boolean).length;
+
         const entry = {
           id: Date.now(),
-          date: new Date().toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+          dateIso,
+          startTime: state.startTime,
+          endTime: addMinsToClock(parseStartMinutes(state.startTime), durationMin),
+          date: formatRuDate(dateIso, state.startTime),
           plan: state.plan,
           mode: state.mode === 'evening' ? 'Вечер (Зона 2)' : (state.weekendUseZ2 ? 'Выходной (Зона 2)' : 'Выходной (Интервалы)'),
-          durationMin: Math.max(1, Math.round(sessionSec / 60)),
+          durationMin,
+          warmupCount,
           feel: state.feel,
           notes: document.getElementById('sessionNotes').value.trim(),
           exercises: loggedExercises
@@ -1998,27 +3346,33 @@
         safeWrite(KEYS.history, history);
         safeWrite(KEYS.weights, lastWeights);
 
-        // Reset current session draft for next time (keep preferred variants & next weights)
+        // Reset session draft and persistent stopwatch
         state.warmupDone = {};
         state.sets = {};
+        state.sessionRunning = false;
+        state.sessionStartedAt = null;
+        state.sessionAccumulatedSec = 0;
+        state.limitExtraMin = 0;
+        state.limitWarned5 = false;
+        state.limitWarnedReached = false;
+        state.limitBannerDismissedLevel = 0;
+        state.startTimeAnchorDate = null;
+        manualDurationOverride = false;
+        ensureSessionTicker();
+
         document.getElementById('sessionNotes').value = '';
         saveDraft();
 
-        // Stop session timer
-        clearInterval(sessionInterval);
-        sessionRunning = false;
-        sessionSec = 0;
-        document.getElementById('sessionClock').textContent = '00:00';
-        document.getElementById('sessionToggleBtn').textContent = 'Старт';
-        document.getElementById('sessionToggleBtn').classList.remove('running');
-        document.getElementById('limitBarFill').style.width = '0%';
-
+        updateSessionClockUI();
+        renderTimeline();
         renderWarmup();
         renderStrength();
+        refreshSaveDuration(true);
         renderHistory();
-        showToast('Тренировка сохранена в историю!');
+        showToast(`Тренировка сохранена (${durationMin} мин)`);
       }
 
+      // History Rendering, Detailed View & Editing
       function renderHistory() {
         const list = document.getElementById('historyList');
         document.getElementById('historyCountBadge').textContent = `${history.length} записей`;
@@ -2027,25 +3381,302 @@
           return;
         }
         const feelMap = { ok: '🟢 Отлично', mid: '🟡 Усталость', stop: '🔴 Дискомфорт' };
-        list.innerHTML = history.map(h => `
-          <div class="hist-item">
-            <div class="row-flex" style="margin-bottom:4px;">
-              <strong>Тренировка ${h.plan} · ${h.mode}</strong>
-              <span class="badge badge-muted">${h.date}</span>
+        list.innerHTML = history.map(raw => {
+          const h = normalizeHistoryEntry(raw);
+          const totalSets = h.exercises.reduce((sum, e) => sum + e.details.length, 0);
+          return `
+            <div class="hist-card">
+              <div class="row-flex" style="margin-bottom:4px;">
+                <strong>Тренировка ${escapeHtml(h.plan)} · ${escapeHtml(h.mode)}</strong>
+                <span class="badge badge-muted">${escapeHtml(h.date)}</span>
+              </div>
+              <div class="muted" style="font-size:12px;margin-bottom:6px;">
+                ${feelMap[h.feel] || ''} · <strong>${h.durationMin} мин</strong> · Упр.: ${h.exercises.length} (${totalSets} подх.)
+              </div>
+              ${h.exercises.length ? `<div style="font-size:12px;color:#cbd5e1;">${h.exercises.slice(0, 3).map(e => `• ${escapeHtml(e.name)}: <strong>${escapeHtml(e.sets)}</strong>`).join('<br>')}${h.exercises.length > 3 ? `<br><span class="muted">...и еще ${h.exercises.length - 3}</span>` : ''}</div>` : '<div class="muted" style="font-size:12px;">Без записанных упражнений</div>'}
+              ${h.notes ? `<div class="muted" style="font-size:12px;margin-top:5px;font-style:italic;">«${escapeHtml(h.notes)}»</div>` : ''}
+              <div class="hist-actions">
+                <button class="btn-sm blue" type="button" data-hist-view="${h.id}">👁 Подробнее</button>
+                <button class="btn-sm amber" type="button" data-hist-edit="${h.id}">✏️ Изменить</button>
+                <button class="btn-sm danger" type="button" data-hist-del="${h.id}" style="margin-left:auto;">Удалить</button>
+              </div>
             </div>
-            <div class="muted" style="font-size:12px;margin-bottom:4px;">
-              ${feelMap[h.feel] || ''} · Время: ${h.durationMin} мин
+          `;
+        }).join('');
+
+        list.querySelectorAll('[data-hist-view]').forEach(btn => {
+          btn.addEventListener('click', () => openHistoryDetail(Number(btn.dataset.histView)));
+        });
+        list.querySelectorAll('[data-hist-edit]').forEach(btn => {
+          btn.addEventListener('click', () => openHistoryEdit(Number(btn.dataset.histEdit)));
+        });
+        list.querySelectorAll('[data-hist-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = Number(btn.dataset.histDel);
+            if (confirm('Удалить эту тренировку из истории?')) {
+              history = history.filter(item => item.id !== id);
+              safeWrite(KEYS.history, history);
+              renderHistory();
+              showToast('Запись удалена');
+            }
+          });
+        });
+      }
+
+      function openHistoryDetail(id) {
+        const raw = history.find(h => h.id === id);
+        if (!raw) return;
+        const h = normalizeHistoryEntry(raw);
+        const feelMap = { ok: '🟢 Отлично', mid: '🟡 Усталость', stop: '🔴 Дискомфорт' };
+        const totalSets = h.exercises.reduce((sum, e) => sum + e.details.length, 0);
+        const endClock = h.endTime || addMinsToClock(parseStartMinutes(h.startTime), h.durationMin);
+
+        document.getElementById('detailModalTitle').textContent = `Тренировка ${h.plan} · ${h.mode}`;
+        document.getElementById('detailModalSub').textContent = `${formatRuDate(h.dateIso, h.startTime)} – ${endClock} (${h.durationMin} мин)`;
+
+        const exHtml = h.exercises.length
+          ? h.exercises.map(ex => `
+              <div class="guide-section" style="margin-bottom:8px;">
+                <div style="font-weight:700;font-size:14px;margin-bottom:4px;">${escapeHtml(ex.name)}</div>
+                <table class="detail-table">
+                  <thead>
+                    <tr><th>Подход</th><th>Вес (кг)</th><th>Повт / м</th><th>RIR</th></tr>
+                  </thead>
+                  <tbody>
+                    ${ex.details.map((d, i) => `
+                      <tr>
+                        <td>#${i + 1}</td>
+                        <td><strong>${d.w}</strong></td>
+                        <td><strong>${d.r}</strong></td>
+                        <td>${d.rir}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `).join('')
+          : '<div class="muted">Нет записанных подходов.</div>';
+
+        const body = document.getElementById('detailModalBody');
+        body.innerHTML = `
+          <div class="day-hints" style="margin-top:0;margin-bottom:12px;">
+            <div class="hint-box">
+              <div class="hint-val">${h.durationMin} мин</div>
+              <div class="hint-lbl">Длительность</div>
             </div>
-            ${h.exercises && h.exercises.length ? `<div style="font-size:12px;color:#cbd5e1;">${h.exercises.map(e => `• ${e.name}: <strong>${e.sets}</strong>`).join('<br>')}</div>` : ''}
-            ${h.notes ? `<div class="muted" style="font-size:12px;margin-top:4px;font-style:italic;">«${h.notes.replace(/</g, '&lt;')}»</div>` : ''}
+            <div class="hint-box">
+              <div class="hint-val">${totalSets}</div>
+              <div class="hint-lbl">Всего подходов</div>
+            </div>
+            <div class="hint-box">
+              <div class="hint-val">${feelMap[h.feel] || '🟢'}</div>
+              <div class="hint-lbl">Самочувствие</div>
+            </div>
           </div>
-        `).join('');
+          ${h.notes ? `<div class="guide-section"><h3>Заметка</h3><div style="font-size:14px;">${escapeHtml(h.notes)}</div></div>` : ''}
+          ${exHtml}
+          <button id="btnDetailToEdit" class="btn-block" type="button" style="background:var(--amber);color:#451a03;">✏️ Редактировать тренировку</button>
+        `;
+
+        document.getElementById('btnDetailToEdit').addEventListener('click', () => {
+          closeModal('detailModal');
+          openHistoryEdit(id);
+        });
+        openModal('detailModal');
+      }
+
+      function openHistoryEdit(id) {
+        const raw = history.find(h => h.id === id);
+        if (!raw) return;
+        editingHistoryId = id;
+        editingDraft = normalizeHistoryEntry(raw);
+        renderEditModalBody();
+        openModal('editModal');
+      }
+
+      function renderEditModalBody() {
+        const d = editingDraft;
+        const body = document.getElementById('editModalBody');
+        const allOptions = Object.values(ALL_VARIANTS)
+          .map(v => `<option value="${v.id}">[${v.plan}] ${escapeHtml(v.name)}</option>`)
+          .join('');
+
+        body.innerHTML = `
+          <div class="save-meta-grid">
+            <div class="field-box">
+              <label class="field-label">Дата</label>
+              <input id="editDateIso" class="date-input" type="date" value="${escapeHtml(d.dateIso)}" />
+            </div>
+            <div class="field-box">
+              <label class="field-label">Время старта</label>
+              <input id="editStartTime" class="time-input" type="time" value="${escapeHtml(d.startTime)}" />
+            </div>
+            <div class="field-box">
+              <label class="field-label">Длительность (мин)</label>
+              <input id="editDurationMin" class="num-in" type="number" min="1" max="300" value="${d.durationMin}" />
+            </div>
+            <div class="field-box">
+              <label class="field-label">План</label>
+              <select id="editPlan" class="select-in">
+                <option value="A" ${d.plan === 'A' ? 'selected' : ''}>Тренировка А</option>
+                <option value="B" ${d.plan === 'B' ? 'selected' : ''}>Тренировка Б</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="save-meta-grid">
+            <div class="field-box">
+              <label class="field-label">Режим кардио</label>
+              <select id="editMode" class="select-in">
+                <option value="Вечер (Зона 2)" ${d.mode === 'Вечер (Зона 2)' ? 'selected' : ''}>Вечер (Зона 2)</option>
+                <option value="Выходной (Интервалы)" ${d.mode === 'Выходной (Интервалы)' ? 'selected' : ''}>Выходной (Интервалы)</option>
+                <option value="Выходной (Зона 2)" ${d.mode === 'Выходной (Зона 2)' ? 'selected' : ''}>Выходной (Зона 2)</option>
+              </select>
+            </div>
+            <div class="field-box">
+              <label class="field-label">Самочувствие</label>
+              <select id="editFeel" class="select-in">
+                <option value="ok" ${d.feel === 'ok' ? 'selected' : ''}>🟢 Отлично</option>
+                <option value="mid" ${d.feel === 'mid' ? 'selected' : ''}>🟡 Усталость</option>
+                <option value="stop" ${d.feel === 'stop' ? 'selected' : ''}>🔴 Дискомфорт</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-box" style="margin-bottom:12px;">
+            <label class="field-label">Заметка</label>
+            <textarea id="editNotes" class="note-in">${escapeHtml(d.notes)}</textarea>
+          </div>
+
+          <div style="font-weight:700;font-size:14px;margin-bottom:8px;">Упражнения и подходы</div>
+          <div id="editExercisesList">
+            ${d.exercises.map((ex, exIdx) => `
+              <div class="edit-ex-box">
+                <div class="row-flex" style="margin-bottom:6px;">
+                  <strong style="font-size:13px;flex:1;">${escapeHtml(ex.name)}</strong>
+                  <button class="btn-sm danger" type="button" data-del-ex="${exIdx}" style="padding:3px 7px;">✕</button>
+                </div>
+                <div class="edit-set-row" style="margin-top:0;">
+                  <div class="set-head">#</div>
+                  <div class="set-head">Вес</div>
+                  <div class="set-head">Повт/м</div>
+                  <div class="set-head">RIR</div>
+                  <div class="set-head"></div>
+                </div>
+                ${ex.details.map((s, sIdx) => `
+                  <div class="edit-set-row">
+                    <div class="set-num">${sIdx + 1}</div>
+                    <input class="num-in" type="number" step="0.5" min="0" value="${s.w}" data-ex="${exIdx}" data-s="${sIdx}" data-f="w" />
+                    <input class="num-in" type="number" step="1" min="0" value="${s.r}" data-ex="${exIdx}" data-s="${sIdx}" data-f="r" />
+                    <input class="num-in" type="number" step="1" min="0" max="10" value="${s.rir}" data-ex="${exIdx}" data-s="${sIdx}" data-f="rir" />
+                    <button class="btn-sm danger" type="button" data-del-set="${exIdx}:${sIdx}" style="padding:4px 0;">×</button>
+                  </div>
+                `).join('')}
+                <button class="btn-sm" type="button" data-add-set="${exIdx}" style="margin-top:8px;">+ Подход</button>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="row-flex" style="margin-bottom:12px;">
+            <select id="editAddExSelect" class="select-in" style="flex:1;">
+              ${allOptions}
+            </select>
+            <button id="btnEditAddEx" class="btn-sm blue" type="button">+ Добавить</button>
+          </div>
+
+          <button id="btnSaveHistoryEdit" class="btn-block" type="button">Сохранить изменения</button>
+        `;
+
+        // Sync basic fields on edit
+        const syncHeaderFields = () => {
+          d.dateIso = document.getElementById('editDateIso').value || todayIso();
+          d.startTime = document.getElementById('editStartTime').value || '18:30';
+          d.durationMin = Math.max(1, parseInt(document.getElementById('editDurationMin').value, 10) || 60);
+          d.plan = document.getElementById('editPlan').value;
+          d.mode = document.getElementById('editMode').value;
+          d.feel = document.getElementById('editFeel').value;
+          d.notes = document.getElementById('editNotes').value.trim();
+        };
+
+        body.querySelectorAll('[data-ex]').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const exIdx = Number(inp.dataset.ex);
+            const sIdx = Number(inp.dataset.s);
+            const f = inp.dataset.f;
+            d.exercises[exIdx].details[sIdx][f] = parseNumericDefault(inp.value, 0);
+          });
+        });
+
+        body.querySelectorAll('[data-add-set]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            syncHeaderFields();
+            const exIdx = Number(btn.dataset.addSet);
+            const list = d.exercises[exIdx].details;
+            const last = list[list.length - 1] || { w: 10, r: 10, rir: 2 };
+            list.push({ ...last });
+            renderEditModalBody();
+          });
+        });
+
+        body.querySelectorAll('[data-del-set]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            syncHeaderFields();
+            const [exIdx, sIdx] = btn.dataset.delSet.split(':').map(Number);
+            d.exercises[exIdx].details.splice(sIdx, 1);
+            if (!d.exercises[exIdx].details.length) d.exercises.splice(exIdx, 1);
+            renderEditModalBody();
+          });
+        });
+
+        body.querySelectorAll('[data-del-ex]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            syncHeaderFields();
+            d.exercises.splice(Number(btn.dataset.delEx), 1);
+            renderEditModalBody();
+          });
+        });
+
+        document.getElementById('btnEditAddEx').addEventListener('click', () => {
+          syncHeaderFields();
+          const vid = document.getElementById('editAddExSelect').value;
+          const v = ALL_VARIANTS[vid];
+          if (!v) return;
+          d.exercises.push({
+            variantId: v.id,
+            name: v.name,
+            sets: '',
+            details: [
+              { w: v.defaultWeight, r: v.defaultReps, rir: 2 },
+              { w: v.defaultWeight, r: v.defaultReps, rir: 2 },
+              { w: v.defaultWeight, r: v.defaultReps, rir: 2 }
+            ]
+          });
+          renderEditModalBody();
+        });
+
+        document.getElementById('btnSaveHistoryEdit').addEventListener('click', () => {
+          syncHeaderFields();
+          d.date = formatRuDate(d.dateIso, d.startTime);
+          d.endTime = addMinsToClock(parseStartMinutes(d.startTime), d.durationMin);
+          d.exercises.forEach(ex => {
+            ex.sets = ex.details.map(s => `${s.w}×${s.r}`).join(', ');
+          });
+
+          const idx = history.findIndex(item => item.id === editingHistoryId);
+          if (idx !== -1) {
+            history[idx] = d;
+            safeWrite(KEYS.history, history);
+            renderHistory();
+            closeModal('editModal');
+            showToast('Изменения сохранены');
+          }
+        });
       }
 
       // Export & Import JSON
       function exportBackup() {
         const payload = {
-          version: 1,
+          version: 2,
           exportedAt: new Date().toISOString(),
           prefs: safeRead(KEYS.prefs, {}),
           lastWeights,
@@ -2055,7 +3686,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `workout-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `workout-backup-${todayIso()}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -2079,10 +3710,12 @@
             }
             loadAll();
             syncTopControls();
+            updateSessionClockUI();
             renderTimeline();
             renderWarmup();
             renderStrength();
             renderCardioUI();
+            refreshSaveDuration(true);
             renderHistory();
             showToast('Бэкап восстановлен');
           } catch (e) {
@@ -2097,6 +3730,8 @@
         document.getElementById('btnPlanB').classList.toggle('active', state.plan === 'B');
         document.getElementById('btnModeEvening').classList.toggle('active', state.mode === 'evening');
         document.getElementById('btnModeWeekend').classList.toggle('active', state.mode === 'weekend');
+        const limSel = document.getElementById('limitSettingSelect');
+        if (limSel) limSel.value = state.limitSetting || 'plan';
 
         document.querySelectorAll('.feel-btn').forEach(b => {
           b.classList.toggle('active', b.dataset.feel === state.feel);
@@ -2108,7 +3743,7 @@
         });
       }
 
-      // Init Event Listeners
+      // Bind Events
       function bindEvents() {
         // Navigation tabs
         document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -2116,64 +3751,122 @@
             const tab = btn.dataset.tab;
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
+            if (tab === 'cardio') {
+              document.getElementById('saveDateInput').value = document.getElementById('saveDateInput').value || todayIso();
+              refreshSaveDuration(false);
+            }
             window.scrollTo({ top: 0, behavior: 'instant' });
           });
         });
 
         // Plan & Mode
         document.getElementById('btnPlanA').addEventListener('click', () => {
-          state.plan = 'A'; savePrefs(); syncTopControls(); renderTimeline(); renderStrength();
+          state.plan = 'A'; savePrefs(); syncTopControls(); renderTimeline(); renderStrength(); refreshSaveDuration(false);
         });
         document.getElementById('btnPlanB').addEventListener('click', () => {
-          state.plan = 'B'; savePrefs(); syncTopControls(); renderTimeline(); renderStrength();
+          state.plan = 'B'; savePrefs(); syncTopControls(); renderTimeline(); renderStrength(); refreshSaveDuration(false);
         });
         document.getElementById('btnModeEvening').addEventListener('click', () => {
-          state.mode = 'evening'; state.weekendUseZ2 = false; savePrefs(); syncTopControls(); renderCardioUI(); renderTimeline();
+          state.mode = 'evening'; state.weekendUseZ2 = false; savePrefs(); syncTopControls(); renderCardioUI(); renderTimeline(); updateSessionClockUI(); refreshSaveDuration(false);
         });
         document.getElementById('btnModeWeekend').addEventListener('click', () => {
-          state.mode = 'weekend'; savePrefs(); syncTopControls(); renderCardioUI(); renderTimeline();
+          state.mode = 'weekend'; savePrefs(); syncTopControls(); renderCardioUI(); renderTimeline(); updateSessionClockUI(); refreshSaveDuration(false);
         });
 
         // Start time
         document.getElementById('startTimeInput').addEventListener('change', (e) => {
           state.startTime = e.target.value || '18:30';
+          state.startTimeAnchorDate = todayIso();
+          state.limitWarned5 = false;
+          state.limitWarnedReached = false;
+          state.limitBannerDismissedLevel = 0;
           savePrefs();
+          saveDraft();
           renderTimeline();
           renderStrength();
+          updateSessionClockUI();
+          refreshSaveDuration(false);
         });
         document.getElementById('btnSetNow').addEventListener('click', () => {
-          const now = new Date();
-          state.startTime = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+          state.startTime = getNowClock();
+          state.startTimeAnchorDate = todayIso();
+          state.limitWarned5 = false;
+          state.limitWarnedReached = false;
+          state.limitBannerDismissedLevel = 0;
           savePrefs();
+          saveDraft();
           renderTimeline();
           renderStrength();
+          updateSessionClockUI();
+          refreshSaveDuration(false);
+          showToast(`Время старта: ${state.startTime}`);
         });
 
-        // Session Stopwatch
-        document.getElementById('sessionToggleBtn').addEventListener('click', () => {
-          const btn = document.getElementById('sessionToggleBtn');
-          if (sessionRunning) {
-            clearInterval(sessionInterval);
-            sessionRunning = false;
-            btn.textContent = 'Старт';
-            btn.classList.remove('running');
-            renderTimeline();
-            return;
-          }
-          sessionRunning = true;
-          btn.textContent = 'Пауза';
-          btn.classList.add('running');
+        // Time Limit Warning Controls
+        document.getElementById('limitSettingSelect').addEventListener('change', (e) => {
+          state.limitSetting = e.target.value;
+          state.limitExtraMin = 0;
+          state.limitWarned5 = false;
+          state.limitWarnedReached = false;
+          state.limitBannerDismissedLevel = 0;
+          savePrefs();
+          saveDraft();
+          updateSessionClockUI();
           renderTimeline();
-          sessionInterval = setInterval(() => {
-            sessionSec += 1;
-            document.getElementById('sessionClock').textContent = fmtMMSS(sessionSec);
-            const limitSec = 65 * 60;
-            const pct = Math.min(100, (sessionSec / limitSec) * 100);
-            const bar = document.getElementById('limitBarFill');
-            bar.style.width = `${pct}%`;
-            bar.style.background = sessionSec > 60 * 60 ? 'var(--amber)' : 'var(--accent)';
-            if (sessionSec % 60 === 0) renderTimeline();
-          }, 1000);
+        });
+        document.getElementById('btnLimitExtend10').addEventListener('click', () => {
+          state.limitExtraMin = (Number(state.limitExtraMin) || 0) + 10;
+          state.limitWarned5 = false;
+          state.limitWarnedReached = false;
+          state.limitBannerDismissedLevel = 0;
+          saveDraft();
+          updateSessionClockUI();
+          renderTimeline();
+          showToast(`Лимит продлен (+10 мин → ${getActiveLimitMin()} мин)`);
+        });
+        document.getElementById('btnLimitDismiss').addEventListener('click', () => {
+          const limitSec = getActiveLimitMin() * 60;
+          const effSec = getEffectiveElapsedForLimitSec();
+          state.limitBannerDismissedLevel = effSec >= limitSec ? 2 : 1;
+          saveDraft();
+          checkTimeLimitWarning();
+        });
+
+        // Persistent Timestamp Session Stopwatch
+        document.getElementById('sessionToggleBtn').addEventListener('click', () => {
+          if (state.sessionRunning) {
+            state.sessionAccumulatedSec = getElapsedSessionSec();
+            state.sessionStartedAt = null;
+            state.sessionRunning = false;
+            ensureSessionTicker();
+          } else {
+            state.sessionStartedAt = Date.now();
+            state.sessionRunning = true;
+            ensureSessionTicker();
+          }
+          saveDraft();
+          updateSessionClockUI();
+          renderTimeline();
+          refreshSaveDuration(false);
+        });
+
+        // Recalculate clocks cleanly when returning from sleep / background
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) {
+            updateSessionClockUI();
+            renderTimeline();
+            refreshSaveDuration(false);
+          }
+        });
+
+        // Save duration manual edit & recalc
+        document.getElementById('saveDurationInput').addEventListener('input', () => {
+          manualDurationOverride = true;
+          document.getElementById('durationSourceHint').textContent = 'Указано вручную (нажмите ↻ для авторасчета)';
+        });
+        document.getElementById('btnRecalcDuration').addEventListener('click', () => {
+          manualDurationOverride = false;
+          refreshSaveDuration(true);
         });
 
         // Wake Lock
@@ -2208,7 +3901,16 @@
             resetCardio();
             renderCardioUI();
             renderTimeline();
+            refreshSaveDuration(false);
           });
+        });
+        document.getElementById('btnCardioGuide').addEventListener('click', () => {
+          const modeKey = (state.mode === 'weekend' && !state.weekendUseZ2) ? 'intervals' : 'z2';
+          const g = CARDIO_GUIDES[modeKey];
+          openGuideModal(g.title, g.subtitle, g, { cardioMode: modeKey });
+        });
+        document.getElementById('btnBreathGuide').addEventListener('click', () => {
+          openGuideModal(BREATH_GUIDE.title, BREATH_GUIDE.subtitle, BREATH_GUIDE);
         });
         document.getElementById('btnCardioStart').addEventListener('click', toggleCardio);
         document.getElementById('btnCardioReset').addEventListener('click', resetCardio);
@@ -2217,6 +3919,7 @@
           resetCardio();
           renderCardioUI();
           renderTimeline();
+          refreshSaveDuration(false);
         });
 
         // Breathing controls
@@ -2256,9 +3959,22 @@
             showToast('История очищена');
           }
         });
+
+        // Modal close handlers
+        [
+          ['guideModal', 'guideModalClose'],
+          ['detailModal', 'detailModalClose'],
+          ['editModal', 'editModalClose']
+        ].forEach(([modalId, closeBtnId]) => {
+          const backdrop = document.getElementById(modalId);
+          document.getElementById(closeBtnId).addEventListener('click', () => closeModal(modalId));
+          backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) closeModal(modalId);
+          });
+        });
       }
 
-      // Register Service Worker for offline PWA
+      // Register Service Worker
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -2268,11 +3984,15 @@
       // Boot
       loadAll();
       bindEvents();
+      document.getElementById('saveDateInput').value = todayIso();
       syncTopControls();
+      updateSessionClockUI();
+      ensureSessionTicker();
       renderTimeline();
       renderWarmup();
       renderStrength();
       renderCardioUI();
+      refreshSaveDuration(true);
       renderHistory();
       requestPersistence();
     })();
