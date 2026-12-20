@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -44,90 +44,146 @@
     }
 
     body {
-      padding-bottom: calc(82px + var(--safe-bottom));
+      padding-bottom: calc(88px + var(--safe-bottom));
+    }
+
+    body.rest-active {
+      padding-bottom: calc(160px + var(--safe-bottom));
     }
 
     body.modal-open {
       overflow: hidden;
     }
 
-    /* Sticky Header */
+    /* Slim Sticky Header */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(15, 23, 42, 0.94);
+      background: rgba(15, 23, 42, 0.95);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 10px 14px 10px;
+      padding: 8px 12px 8px;
     }
 
     .topbar-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
 
-    .brand {
-      display: flex;
+    .plan-chip {
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      min-height: 36px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 4px 10px;
       font-weight: 700;
-      font-size: 16px;
-      letter-spacing: -0.01em;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .plan-chip.open {
+      border-color: var(--accent);
+      background: var(--accent-soft);
     }
 
     .brand-dot {
-      width: 10px;
-      height: 10px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: var(--accent);
-      box-shadow: 0 0 10px var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      flex-shrink: 0;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
     }
 
     .session-pill {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      min-height: 36px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 4px 10px;
+      padding: 3px 6px 3px 10px;
       font-variant-numeric: tabular-nums;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
+      white-space: nowrap;
     }
 
-    .session-pill button {
+    .session-pill .session-toggle-btn {
       background: var(--accent);
       color: #052e16;
       border: none;
       border-radius: 999px;
-      padding: 3px 9px;
+      min-height: 28px;
+      padding: 4px 10px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
     }
 
-    .session-pill button.running {
+    .session-pill .session-toggle-btn.running {
       background: var(--amber);
       color: #451a03;
     }
 
-    .controls-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 8px;
+    .session-reset-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .session-reset-btn.visible {
+      display: inline-flex;
+    }
+
+    .topbar-drawer {
+      display: none;
       margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(51, 65, 85, 0.7);
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .topbar-drawer.open {
+      display: flex;
     }
 
     .seg {
       display: flex;
-      background: var(--surface);
+      background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 2px;
+      padding: 3px;
+      gap: 3px;
     }
 
     .seg button {
@@ -136,10 +192,12 @@
       background: transparent;
       color: var(--text-muted);
       font-size: 13px;
-      font-weight: 600;
-      padding: 6px 6px;
+      font-weight: 700;
+      min-height: 38px;
+      padding: 7px 10px;
       border-radius: 8px;
       cursor: pointer;
+      white-space: nowrap;
       transition: background 0.15s, color 0.15s;
     }
 
@@ -153,14 +211,16 @@
       border: 1px solid var(--border);
       color: var(--text-muted);
       border-radius: 10px;
-      padding: 0 10px;
-      font-size: 13px;
+      min-width: 38px;
+      height: 36px;
+      padding: 0 9px;
+      font-size: 15px;
       font-weight: 600;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      flex-shrink: 0;
     }
 
     .icon-btn.active {
@@ -172,7 +232,7 @@
     .limit-bar {
       height: 3px;
       background: var(--surface);
-      margin-top: 8px;
+      margin-top: 7px;
       border-radius: 3px;
       overflow: hidden;
     }
@@ -236,24 +296,43 @@
 
     .muted { color: var(--text-muted); font-size: 13px; }
 
+    /* Plan & Mode setup card on Tab 1 */
+    .setup-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
     /* Timeline Table */
     .time-picker-row {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
       background: var(--surface-2);
       border-radius: 10px;
       padding: 10px 12px;
       margin-bottom: 10px;
     }
 
+    .time-picker-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .time-picker-controls .time-input {
+      flex: 1;
+      min-height: 40px;
+    }
+
     .time-input, .date-input, .select-in {
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
+      border-radius: 9px;
+      padding: 8px 10px;
+      min-height: 40px;
       font-size: 14px;
       font-weight: 600;
       font-family: inherit;
@@ -310,7 +389,7 @@
       background: rgba(15, 23, 42, 0.5);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px;
+      padding: 8px 6px;
       text-align: center;
     }
 
@@ -325,6 +404,7 @@
       font-size: 11px;
       color: var(--text-muted);
       margin-top: 2px;
+      line-height: 1.25;
     }
 
     /* Checklist items */
@@ -339,21 +419,23 @@
     .check-item:last-child { border-bottom: none; padding-bottom: 0; }
 
     .check-box {
-      width: 24px;
-      height: 24px;
-      min-width: 24px;
-      border-radius: 7px;
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      border-radius: 10px;
       border: 2px solid var(--border);
       background: var(--bg);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      margin-top: 1px;
       color: transparent;
       font-weight: 800;
-      font-size: 14px;
+      font-size: 18px;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
     }
+
+    .check-box:active { transform: scale(0.95); }
 
     .check-box.checked {
       background: var(--accent);
@@ -369,7 +451,7 @@
     .mini-timers {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
       margin-top: 8px;
     }
 
@@ -377,15 +459,17 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
+      border-radius: 9px;
+      min-height: 36px;
+      padding: 7px 11px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 4px;
+      white-space: nowrap;
     }
 
     .btn-sm:active { transform: scale(0.97); }
@@ -394,20 +478,157 @@
     .btn-sm.amber { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
     .btn-sm.danger { background: var(--rose-soft); border-color: var(--rose); color: var(--rose); }
 
-    /* Pair & Exercise Cards */
-    .pair-banner {
+    .btn-xs {
+      min-height: 32px;
+      padding: 4px 9px;
+      font-size: 12px;
+    }
+
+    /* Compact Pacing Header on Tab 2 */
+    .pacing-card {
+      padding: 11px 13px;
+    }
+
+    .pacing-summary-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 2px 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: 14px 2px 8px;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .pacing-summary-main {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: nowrap;
+      min-width: 0;
+      flex: 1;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #pacingSummaryText {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #pacingChevron {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pacing-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .pacing-dot.trim { background: var(--amber); }
+    .pacing-dot.stop { background: var(--rose); }
+    .pacing-dot.done { background: var(--blue); }
+
+    .pacing-details {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(51, 65, 85, 0.65);
+    }
+
+    .pacing-details.open {
+      display: block;
+    }
+
+    .quick-rest-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    /* Pair & Exercise Cards */
+    .pair-group {
+      border-left: 3px solid rgba(56, 189, 248, 0.45);
+      padding-left: 9px;
+      margin: 14px 0 16px;
+    }
+
+    .pair-group .card {
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+
+    .pair-group .card:last-child {
+      margin-bottom: 0;
+    }
+
+    .pair-banner {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 0 0 8px;
+    }
+
+    .pair-banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pair-banner-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .pair-title {
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--blue);
+    }
+
+    .pair-mode-seg {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .pair-mode-seg button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 34px;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pair-mode-seg button.active {
+      background: var(--blue);
+      color: #082f49;
     }
 
     .variant-select {
@@ -416,33 +637,34 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
+      min-height: 40px;
       padding: 8px 10px;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       font-family: inherit;
-      margin-bottom: 8px;
-    }
-
-    .ex-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
       margin-bottom: 8px;
     }
 
     .ex-meta {
       display: flex;
       flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .ex-actions-row {
+      display: flex;
+      align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
       margin-bottom: 8px;
     }
 
     .ex-note {
-      font-size: 13px;
+      font-size: 12px;
       color: var(--text-muted);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+      line-height: 1.4;
     }
 
     .progression-tip {
@@ -452,19 +674,19 @@
       border-radius: 9px;
       padding: 7px 10px;
       font-size: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       display: none;
     }
 
     .sets-grid {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
     }
 
     .set-row {
       display: grid;
-      grid-template-columns: 32px 1fr 1fr 62px 34px;
+      grid-template-columns: 24px 1fr 1fr 48px 40px;
       gap: 6px;
       align-items: center;
     }
@@ -473,7 +695,7 @@
       font-size: 11px;
       color: var(--text-muted);
       text-align: center;
-      margin-bottom: 2px;
+      margin-bottom: 1px;
     }
 
     .set-num {
@@ -485,13 +707,15 @@
 
     .num-in {
       width: 100%;
+      min-width: 0;
+      height: 40px;
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
-      border-radius: 8px;
-      padding: 7px 6px;
-      font-size: 14px;
-      font-weight: 600;
+      border-radius: 9px;
+      padding: 6px 4px;
+      font-size: 15px;
+      font-weight: 700;
       text-align: center;
       font-variant-numeric: tabular-nums;
     }
@@ -501,36 +725,103 @@
       border-color: var(--accent);
     }
 
+    .rir-btn {
+      width: 48px;
+      height: 40px;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--blue);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .rir-btn:active { transform: scale(0.95); }
+
+    .rest-rec-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      border-radius: 9px;
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .rest-rec-btn:active { transform: scale(0.97); }
+
     /* Floating Rest Timer Bar */
     .rest-bar {
       position: fixed;
       left: 10px;
       right: 10px;
-      bottom: calc(68px + var(--safe-bottom));
+      bottom: calc(70px + var(--safe-bottom));
       max-width: 620px;
       margin: 0 auto;
       background: #0b1220;
       border: 1px solid var(--accent);
       border-radius: 14px;
-      padding: 8px 12px;
+      padding: 9px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
       z-index: 45;
     }
 
     .rest-bar.hidden { display: none; }
 
     .rest-clock {
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       color: var(--accent);
+      line-height: 1.15;
     }
 
     /* Cardio & Breathing */
+    .interval-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--surface-2);
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .interval-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .interval-field span {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .interval-field select {
+      width: 100%;
+      min-height: 38px;
+      padding: 6px 8px;
+    }
+
     .big-timer {
       text-align: center;
       padding: 14px 10px;
@@ -605,6 +896,7 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+      min-width: 0;
     }
 
     .field-label {
@@ -619,7 +911,7 @@
       align-items: center;
     }
 
-    /* Feel Selector */
+    /* Feel Selector - Uniform vertical cards */
     .feel-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -633,10 +925,21 @@
       color: var(--text);
       border-radius: 10px;
       padding: 10px 6px;
+      min-height: 62px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
       text-align: center;
+    }
+
+    .feel-ico {
+      font-size: 19px;
+      line-height: 1;
     }
 
     .feel-btn.active.ok { border-color: var(--accent); background: var(--accent-soft); color: #a7f3d0; }
@@ -645,11 +948,12 @@
 
     .btn-block {
       width: 100%;
+      min-height: 46px;
       background: var(--accent);
       color: #052e16;
       border: none;
       border-radius: 12px;
-      padding: 13px;
+      padding: 12px 14px;
       font-size: 15px;
       font-weight: 800;
       cursor: pointer;
@@ -657,6 +961,18 @@
     }
 
     .btn-block:active { transform: scale(0.99); }
+
+    .btn-block.secondary {
+      background: var(--blue-soft);
+      border: 1px solid var(--blue);
+      color: var(--blue);
+    }
+
+    .btn-block.danger {
+      background: var(--rose-soft);
+      border: 1px solid var(--rose);
+      color: #fecdd3;
+    }
 
     textarea.note-in {
       width: 100%;
@@ -671,7 +987,7 @@
       resize: vertical;
     }
 
-    /* History list */
+    /* History & Backup */
     .hist-card {
       background: rgba(15, 23, 42, 0.45);
       border: 1px solid rgba(51, 65, 85, 0.8);
@@ -688,6 +1004,25 @@
       margin-top: 10px;
       padding-top: 8px;
       border-top: 1px solid rgba(51, 65, 85, 0.5);
+    }
+
+    .backup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .backup-grid .btn-sm {
+      width: 100%;
+      min-height: 42px;
+    }
+
+    .backup-danger-row {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(51, 65, 85, 0.6);
+      display: flex;
+      justify-content: flex-end;
     }
 
     /* Modals / Bottom Sheets */
@@ -752,9 +1087,9 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      width: 32px;
-      height: 32px;
-      min-width: 32px;
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
       border-radius: 999px;
       font-size: 16px;
       font-weight: 700;
@@ -768,6 +1103,17 @@
       padding: 14px 16px calc(18px + var(--safe-bottom));
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
+    }
+
+    .confirm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .confirm-actions .btn-block {
+      margin-top: 0;
     }
 
     .guide-section {
@@ -838,7 +1184,7 @@
 
     .edit-set-row {
       display: grid;
-      grid-template-columns: 28px 1fr 1fr 64px 30px;
+      grid-template-columns: 24px 1fr 1fr 56px 36px;
       gap: 6px;
       align-items: center;
       margin-top: 6px;
@@ -856,7 +1202,7 @@
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      padding: 6px 4px calc(6px + var(--safe-bottom));
+      padding: 4px 4px calc(4px + var(--safe-bottom));
     }
 
     .nav-btn {
@@ -866,6 +1212,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
+      min-height: 48px;
       gap: 3px;
       font-size: 11px;
       font-weight: 600;
@@ -876,10 +1224,10 @@
     .nav-btn.active { color: var(--accent); }
     .nav-ico { font-size: 18px; line-height: 1; }
 
-    /* Toast */
+    /* Toast - positioned cleanly below slim topbar */
     .toast {
       position: fixed;
-      top: 76px;
+      top: 66px;
       left: 50%;
       transform: translateX(-50%);
       background: #064e3b;
@@ -897,6 +1245,7 @@
       max-width: 92vw;
       overflow: hidden;
       text-overflow: ellipsis;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
     .toast.show { opacity: 1; }
 
@@ -941,11 +1290,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       background: rgba(15, 23, 42, 0.45);
       border: 1px solid rgba(51, 65, 85, 0.7);
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 9px 11px;
       margin-bottom: 10px;
       flex-wrap: wrap;
     }
@@ -962,62 +1311,6 @@
       gap: 5px;
     }
 
-    .pair-banner {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin: 14px 2px 8px;
-    }
-    .pair-banner-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .pair-banner-bottom {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .pair-mode-seg {
-      display: inline-flex;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 2px;
-    }
-    .pair-mode-seg button {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 7px;
-      cursor: pointer;
-    }
-    .pair-mode-seg button.active {
-      background: var(--blue);
-      color: #082f49;
-    }
-    .rest-rec-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      color: #6ee7b7;
-      border-radius: 8px;
-      padding: 4px 9px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      font-variant-numeric: tabular-nums;
-    }
-    .rest-rec-btn:active { transform: scale(0.97); }
     .pacing-box {
       border-radius: 10px;
       padding: 9px 11px;
@@ -1066,27 +1359,32 @@
 
   <header class="topbar">
     <div class="topbar-row">
-      <div class="brand">
+      <button id="planChipBtn" type="button" class="plan-chip" aria-expanded="false" aria-controls="topbarDrawer" title="Сменить план или режим дня">
         <span class="brand-dot"></span>
-        <span>План А/Б</span>
-      </div>
-      <div id="sessionPill" class="session-pill">
-        <span id="sessionClock">00:00</span>
-        <span class="muted" id="sessionLimitLabel">/ 65:00</span>
-        <button id="sessionToggleBtn" type="button">Старт</button>
+        <span id="planChipText">А · Вечер</span>
+        <span style="font-size:10px;opacity:0.75;">▾</span>
+      </button>
+
+      <div class="topbar-right">
+        <div id="sessionPill" class="session-pill">
+          <span id="sessionClock">00:00</span>
+          <span class="muted" id="sessionLimitLabel" style="font-size:12px;">/ 40м</span>
+          <button id="sessionResetBtn" class="session-reset-btn" type="button" title="Сбросить секундомер" aria-label="Сбросить секундомер">↺</button>
+          <button id="sessionToggleBtn" class="session-toggle-btn" type="button">Старт</button>
+        </div>
+        <button id="btnWakeLock" type="button" class="icon-btn" title="Не гасить экран" aria-label="Не гасить экран">☀️</button>
       </div>
     </div>
 
-    <div class="controls-row">
+    <div id="topbarDrawer" class="topbar-drawer">
       <div class="seg" role="group" aria-label="Выбор тренировки">
-        <button id="btnPlanA" type="button" class="active">Трен. А</button>
-        <button id="btnPlanB" type="button">Трен. Б</button>
+        <button type="button" data-set-plan="A" class="active">Тренировка А</button>
+        <button type="button" data-set-plan="B">Тренировка Б</button>
       </div>
       <div class="seg" role="group" aria-label="Режим дня">
-        <button id="btnModeEvening" type="button" class="active">Вечер</button>
-        <button id="btnModeWeekend" type="button">Выходной</button>
+        <button type="button" data-set-mode="evening" class="active">Вечер · Зона 2</button>
+        <button type="button" data-set-mode="weekend">Выходной · Интервалы</button>
       </div>
-      <button id="btnWakeLock" type="button" class="icon-btn" title="Не гасить экран">☀️ Экран</button>
     </div>
 
     <div class="limit-bar">
@@ -1096,9 +1394,9 @@
     <div id="limitAlertBanner" class="limit-alert-banner" role="alert">
       <div id="limitAlertText" style="flex:1;font-weight:600;"></div>
       <div style="display:flex;gap:5px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;">
-        <button id="btnLimitGoCardio" class="btn-sm primary" type="button">К кардио →</button>
-        <button id="btnLimitExtend10" class="btn-sm" type="button">+10м</button>
-        <button id="btnLimitDismiss" class="btn-sm" type="button">Ок</button>
+        <button id="btnLimitGoCardio" class="btn-sm btn-xs primary" type="button">К кардио →</button>
+        <button id="btnLimitExtend10" class="btn-sm btn-xs" type="button">+10м</button>
+        <button id="btnLimitDismiss" class="btn-sm btn-xs" type="button">Ок</button>
       </div>
     </div>
   </header>
@@ -1109,9 +1407,25 @@
     <!-- TAB 1: TIMING & WARMUP -->
     <section id="tab-timing" class="tab-panel active">
       <div class="card">
+        <div class="card-header" style="margin-bottom:8px;">
+          <h2 class="card-title">План и режим сессии</h2>
+          <span class="badge badge-accent" id="totalDurationBadge">65 мин</span>
+        </div>
+        <div class="setup-stack">
+          <div class="seg" role="group" aria-label="Выбор тренировки">
+            <button type="button" data-set-plan="A" class="active">Тренировка А</button>
+            <button type="button" data-set-plan="B">Тренировка Б</button>
+          </div>
+          <div class="seg" role="group" aria-label="Режим дня">
+            <button type="button" data-set-mode="evening" class="active">Вечер · Зона 2</button>
+            <button type="button" data-set-mode="weekend">Выходной · Интервалы</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
         <div class="card-header">
           <h2 class="card-title">Ориентировочный тайминг</h2>
-          <span class="badge badge-accent" id="totalDurationBadge">65 мин</span>
         </div>
 
         <div class="time-picker-row">
@@ -1119,18 +1433,18 @@
             <div style="font-weight:700;font-size:14px;">Время старта в зале</div>
             <div class="muted" style="font-size:12px;">Пересчитает этапы и длительность при сохранении</div>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;">
+          <div class="time-picker-controls">
             <input id="startTimeInput" class="time-input" type="time" value="18:30" />
-            <button id="btnSetNow" class="btn-sm" type="button">Сейчас</button>
+            <button id="btnSetNow" class="btn-sm primary" type="button" style="min-height:40px;padding:0 16px;">Сейчас</button>
           </div>
         </div>
 
         <div class="limit-config-row">
-          <div>
-            <div style="font-weight:600;font-size:13px;">Целевой лимит всей тренировки</div>
-            <div class="muted" style="font-size:11px;">Подскажет, когда урезать/скипать силовые до кардио</div>
+          <div style="flex:1;min-width:160px;">
+            <div style="font-weight:600;font-size:13px;">Целевой лимит тренировки</div>
+            <div class="muted" style="font-size:11px;">Подскажет, когда сжать силовые до кардио</div>
           </div>
-          <select id="limitSettingSelect" class="select-in" style="padding:5px 8px;font-size:13px;">
+          <select id="limitSettingSelect" class="select-in" style="min-height:38px;padding:6px 10px;font-size:13px;">
             <option value="plan" selected>По плану</option>
             <option value="60">60 мин</option>
             <option value="65">65 мин</option>
@@ -1151,7 +1465,7 @@
             <h2 class="card-title">Разминка на тренажерах</h2>
             <div class="muted">Эллипс + один кроссовер с канатом · <span id="warmupClockRange">00–10 мин</span></div>
           </div>
-          <button id="btnResetWarmup" class="btn-sm" type="button">Сброс</button>
+          <button id="btnResetWarmup" class="btn-sm btn-xs" type="button">Сброс</button>
         </div>
 
         <div id="warmupList"></div>
@@ -1169,30 +1483,37 @@
             <button class="btn-sm blue" type="button" data-quick-timer="120" data-quick-label="Разминочный подход 2 мин">⏱ 2 мин 1-й подход</button>
           </div>
         </div>
+
+        <button id="btnWarmupToStrength" class="btn-block" type="button" style="margin-top:14px;">Разминка готова → К силовой</button>
       </div>
     </section>
 
     <!-- TAB 2: STRENGTH -->
     <section id="tab-strength" class="tab-panel">
-      <div class="card" style="padding:12px 14px;">
-        <div class="row-flex" style="margin-bottom:8px;">
-          <div>
-            <div style="font-weight:700;font-size:15px;">Контроль темпа силовой</div>
-            <div class="muted" style="font-size:12px;">Режим «В паре / По очереди» выбирается у каждого блока</div>
+      <div id="pacingCard" class="card pacing-card">
+        <button id="btnPacingToggle" class="pacing-summary-btn" type="button" aria-expanded="false">
+          <div class="pacing-summary-main">
+            <span id="pacingDot" class="pacing-dot"></span>
+            <span id="pacingSummaryText">Дедлайн силовой · В графике</span>
           </div>
-          <div style="display:flex;gap:4px;flex-wrap:wrap;">
-            <button class="btn-sm primary" type="button" data-quick-timer="45" data-quick-label="Быстрый отдых 45с">45с</button>
-            <button class="btn-sm primary" type="button" data-quick-timer="60" data-quick-label="Быстрый отдых 60с">60с</button>
-            <button class="btn-sm blue" type="button" data-quick-timer="75" data-quick-label="Отдых (по очереди) 75с">75с</button>
-            <button class="btn-sm blue" type="button" data-quick-timer="90" data-quick-label="Полный отдых 90с">90с</button>
+          <span id="pacingChevron" class="muted" style="font-size:12px;font-weight:700;">Подробнее ▾</span>
+        </button>
+
+        <div id="pacingDetails" class="pacing-details">
+          <div id="strengthPacingMetrics" class="day-hints" style="margin-top:0;"></div>
+          <div id="strengthPacingAdvice" class="pacing-box"></div>
+          <div class="quick-rest-row">
+            <button class="btn-sm primary" type="button" data-quick-timer="45" data-quick-label="Отдых 45с">⏱ 45с</button>
+            <button class="btn-sm primary" type="button" data-quick-timer="60" data-quick-label="Отдых 60с">⏱ 60с</button>
+            <button class="btn-sm blue" type="button" data-quick-timer="75" data-quick-label="Отдых 75с">⏱ 75с</button>
+            <button class="btn-sm blue" type="button" data-quick-timer="90" data-quick-label="Отдых 90с">⏱ 90с</button>
           </div>
         </div>
-
-        <div id="strengthPacingMetrics" class="day-hints" style="margin-top:0;"></div>
-        <div id="strengthPacingAdvice" class="pacing-box"></div>
       </div>
 
       <div id="strengthContainer"></div>
+
+      <button id="btnStrengthToCardio" class="btn-block secondary" type="button" style="margin-top:6px;">Завершить силовую → К кардио и сохранению</button>
     </section>
 
     <!-- TAB 3: CARDIO, BREATHING & SAVE -->
@@ -1203,34 +1524,34 @@
             <h2 class="card-title" id="cardioTitle">Кардио Зона 2</h2>
             <div class="muted" id="cardioSubtitle">Будни вечером · 40–60 мин</div>
           </div>
-          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
             <span class="badge badge-blue" id="cardioClockBadge">19:10–19:30</span>
-            <button id="btnCardioGuide" class="btn-sm blue" type="button">📖 Техника и показатели</button>
+            <button id="btnCardioGuide" class="btn-sm btn-xs blue" type="button">📖 Техника</button>
           </div>
         </div>
 
         <div id="cardioDesc" class="muted" style="margin-bottom:8px;"></div>
         <div id="cardioTargetsStrip" class="day-hints" style="margin-top:0;margin-bottom:10px;"></div>
 
-        <div id="intervalConfig" style="display:none;margin-bottom:10px;">
-          <div class="row-flex" style="background:var(--surface-2);padding:8px 10px;border-radius:10px;">
-            <label class="muted" style="display:flex;align-items:center;gap:6px;">
-              Отрезков:
-              <select id="ivRounds" class="btn-sm">
+        <div id="intervalConfig" style="display:none;">
+          <div class="interval-grid">
+            <label class="interval-field">
+              <span>Отрезков</span>
+              <select id="ivRounds" class="select-in">
                 <option value="4">4</option>
                 <option value="5" selected>5</option>
               </select>
             </label>
-            <label class="muted" style="display:flex;align-items:center;gap:6px;">
-              Работа:
-              <select id="ivWork" class="btn-sm">
+            <label class="interval-field">
+              <span>Работа</span>
+              <select id="ivWork" class="select-in">
                 <option value="45" selected>45с</option>
                 <option value="60">60с</option>
               </select>
             </label>
-            <label class="muted" style="display:flex;align-items:center;gap:6px;">
-              Отдых:
-              <select id="ivRest" class="btn-sm">
+            <label class="interval-field">
+              <span>Отдых</span>
+              <select id="ivRest" class="select-in">
                 <option value="90" selected>90с</option>
                 <option value="120">120с</option>
               </select>
@@ -1245,9 +1566,9 @@
         </div>
 
         <div class="row-flex" style="justify-content:center;">
-          <button id="btnCardioStart" class="btn-sm primary" type="button" style="padding:9px 18px;font-size:14px;">▶ Старт</button>
-          <button id="btnCardioReset" class="btn-sm" type="button" style="padding:9px 14px;font-size:14px;">Сброс</button>
-          <button id="btnCardioSwapZ2" class="btn-sm" type="button" style="display:none;padding:9px 12px;">Заменить на Зону 2</button>
+          <button id="btnCardioStart" class="btn-sm primary" type="button" style="min-height:42px;padding:9px 20px;font-size:14px;">▶ Старт</button>
+          <button id="btnCardioReset" class="btn-sm" type="button" style="min-height:42px;padding:9px 14px;font-size:14px;">Сброс</button>
+          <button id="btnCardioSwapZ2" class="btn-sm" type="button" style="display:none;min-height:42px;padding:9px 12px;">Заменить на Зону 2</button>
         </div>
       </div>
 
@@ -1257,9 +1578,9 @@
             <h2 class="card-title">Дыхание и переключение</h2>
             <div class="muted" id="breathSubtitle">Только носом · вдох 4с → плавный выдох</div>
           </div>
-          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
             <span class="badge badge-accent" id="breathClockBadge">5 мин</span>
-            <button id="btnBreathGuide" class="btn-sm blue" type="button">📖 Техника</button>
+            <button id="btnBreathGuide" class="btn-sm btn-xs blue" type="button">📖 Техника</button>
           </div>
         </div>
 
@@ -1281,12 +1602,12 @@
         </div>
 
         <div class="row-flex" style="justify-content:center;">
-          <button id="btnBreathStart" class="btn-sm primary" type="button" style="padding:9px 18px;font-size:14px;">▶ Старт дыхания</button>
-          <button id="btnBreathReset" class="btn-sm" type="button" style="padding:9px 14px;font-size:14px;">Сброс</button>
+          <button id="btnBreathStart" class="btn-sm primary" type="button" style="min-height:42px;padding:9px 20px;font-size:14px;">▶ Старт дыхания</button>
+          <button id="btnBreathReset" class="btn-sm" type="button" style="min-height:42px;padding:9px 14px;font-size:14px;">Сброс</button>
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="saveCard">
         <div class="card-header">
           <h2 class="card-title">Завершить и сохранить</h2>
           <span class="badge badge-muted">Локально на телефоне</span>
@@ -1301,7 +1622,7 @@
             <label class="field-label" for="saveDurationInput">Длительность (мин)</label>
             <div class="duration-row">
               <input id="saveDurationInput" class="num-in" type="number" min="1" max="300" value="65" />
-              <button id="btnRecalcDuration" class="btn-sm" type="button" title="Пересчитать длительность">↻</button>
+              <button id="btnRecalcDuration" class="btn-sm" type="button" style="min-height:40px;width:40px;padding:0;" title="Пересчитать длительность">↻</button>
             </div>
           </div>
         </div>
@@ -1309,9 +1630,18 @@
 
         <div class="muted">Самочувствие спины и общий тонус:</div>
         <div class="feel-grid">
-          <button type="button" class="feel-btn ok active" data-feel="ok">🟢 Отлично</button>
-          <button type="button" class="feel-btn mid" data-feel="mid">🟡 Усталость</button>
-          <button type="button" class="feel-btn stop" data-feel="stop">🔴 Дискомфорт</button>
+          <button type="button" class="feel-btn ok active" data-feel="ok">
+            <span class="feel-ico">🟢</span>
+            <span>Отлично</span>
+          </button>
+          <button type="button" class="feel-btn mid" data-feel="mid">
+            <span class="feel-ico">🟡</span>
+            <span>Усталость</span>
+          </button>
+          <button type="button" class="feel-btn stop" data-feel="stop">
+            <span class="feel-ico">🔴</span>
+            <span>Дискомфорт</span>
+          </button>
         </div>
 
         <div id="discomfortAlert" class="alert-box">
@@ -1339,12 +1669,14 @@
           <span class="badge badge-blue" id="persistStatusBadge">Локально</span>
         </div>
         <p class="muted" style="margin-top:0;">Все веса и история хранятся только в памяти вашего устройства. Сохраняйте копию в JSON перед очисткой браузера или сменой телефона.</p>
-        <div class="row-flex">
+        <div class="backup-grid">
           <button id="btnExportJson" class="btn-sm primary" type="button">⬇ Экспорт JSON</button>
           <label class="btn-sm blue" style="cursor:pointer;">
             ⬆ Импорт JSON
             <input id="importJsonInput" type="file" accept=".json,application/json" style="display:none;" />
           </label>
+        </div>
+        <div class="backup-danger-row">
           <button id="btnClearHistory" class="btn-sm danger" type="button">Очистить историю</button>
         </div>
       </div>
@@ -1356,8 +1688,8 @@
           <div><strong style="color:var(--text);">Схема «Основное + План Б»:</strong> выберите 1 основной вариант (обычно №1) на 6–8 недель ради прогресса. Резерв №2–4 берите, если тренажер занят или нужен мягкий режим.</div>
           <div><strong style="color:var(--text);">Отдых «В паре» vs «По очереди»:</strong> в паре — 45с (односторонние/изоляция) и 50–60с (база), 90с между парами. Если тренажеры далеко или один занят, переключайте блок на «По очереди»: база 75–90с, изоляция 60с, односторонние 45–60с (0–15с между сторонами).</div>
           <div><strong style="color:var(--text);">Когда скипать силовые:</strong> чтобы не резать кардио и дыхание, следите за «Дедлайном силовой» (общий лимит минус время кардио и дыхания). При отставании 3–7 мин оставьте по 2 подхода в Паре 3; при большем отставании или наступлении дедлайна — пропускайте остаток и переходите к кардио.</div>
-          <div><strong style="color:var(--text);">RIR 2–3:</strong> заканчивайте подход с запасом 2–3 чистых повторения до отказа (первые 2 недели — запас 3–4).</div>
-          <div><strong style="color:var(--text);">Рост весов:</strong> прибавляйте +1–2 кг (или +1 плитку), когда уверенно делаете верхнюю границу повторов во всех 3 подходах и на следующий день самочувствие отличное.</div>
+          <div><strong style="color:var(--text);">RIR 2–3:</strong> заканчивайте подход с запасом 2–3 чистых повторения до отказа (первые 2 недели — запас 3–4). Нажимайте на кнопку RIR в строке подхода, чтобы менять значение без клавиатуры.</div>
+          <div><strong style="color:var(--text);">Рост весов:</strong> прибавляйте +1–2 кг (или +1 плитку; в гравитроне — уменьшайте противовес), когда уверенно делаете верхнюю границу повторов во всех 3 подходах и на следующий день самочувствие отличное.</div>
           <div><strong style="color:var(--text);">Утренний бонус в будни:</strong> 10–15 мин быстрой ходьбы на улице утром или в обед для фокуса, циркадных ритмов и разгрузки спины.</div>
         </div>
       </div>
@@ -1366,11 +1698,11 @@
 
   <!-- Floating Rest / Quick Timer -->
   <div id="restBar" class="rest-bar hidden">
-    <div>
-      <div id="restLabel" class="muted" style="font-size:11px;">Отдых</div>
+    <div style="min-width:0;flex:1;">
+      <div id="restLabel" class="muted" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Отдых</div>
       <div id="restClock" class="rest-clock">01:00</div>
     </div>
-    <div style="display:flex;gap:6px;">
+    <div style="display:flex;gap:6px;flex-shrink:0;">
       <button id="btnRestSub15" class="btn-sm" type="button">-15с</button>
       <button id="btnRestAdd15" class="btn-sm" type="button">+15с</button>
       <button id="btnRestStop" class="btn-sm danger" type="button">Стоп</button>
@@ -1416,6 +1748,25 @@
         <button id="editModalClose" class="modal-close" type="button" aria-label="Закрыть">✕</button>
       </div>
       <div id="editModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Custom Confirm Sheet -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="confirmModalTitle" class="modal-title">Подтверждение</h2>
+        </div>
+        <button id="confirmModalClose" class="modal-close" type="button" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="confirmModalText" style="font-size:14px;color:#e2e8f0;line-height:1.5;"></div>
+        <div class="confirm-actions">
+          <button id="confirmCancelBtn" class="btn-block secondary" type="button">Отмена</button>
+          <button id="confirmOkBtn" class="btn-block" type="button">Подтвердить</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2018,6 +2369,7 @@
                     id: 'gravitron_pullup',
                     name: '№2 Подтягивания в гравитроне',
                     badge: 'Альтернатива',
+                    isCounterweight: true,
                     targetReps: '8–12',
                     defaultReps: 10,
                     maxRep: 12,
@@ -2375,27 +2727,38 @@
       let lastWeights = {};
       let history = [];
       let manualDurationOverride = false;
+      const tabScrollY = { timing: 0, strength: 0, cardio: 0, history: 0 };
+      let pacingManuallyExpanded = false;
 
-      // Intervals
+      // Intervals & Timestamp-based timers (immune to mobile background throttling)
       let sessionTickInterval = null;
+
       let restLeft = 0;
+      let restEndAt = 0;
+      let restLabelText = 'Отдых';
       let restInterval = null;
+      let restAutoHideTimer = null;
 
       let cardioRunning = false;
       let cardioInterval = null;
       let cardioTimeline = [];
       let cardioIdx = 0;
       let cardioPhaseLeft = 0;
+      let cardioPhaseEndAt = 0;
 
       let breathRunning = false;
       let breathInterval = null;
       let breathTotalLeft = 300;
+      let breathEndAt = 0;
+      let breathStartAt = 0;
       let breathPhase = 'inhale';
       let breathPhaseLeft = 4;
 
       let wakeLock = null;
+      let wantWakeLock = false;
       let editingHistoryId = null;
       let editingDraft = null;
+      let confirmActionCallback = null;
 
       // Audio beep
       let audioCtx = null;
@@ -2705,31 +3068,109 @@
         }
       }
 
-      // Wake Lock
-      async function toggleWakeLock() {
+      // Wake Lock (auto-reacquires after returning from background if user enabled it)
+      async function acquireWakeLock(silent = false) {
         const btn = document.getElementById('btnWakeLock');
-        if (wakeLock) {
-          try { await wakeLock.release(); } catch (e) {}
-          wakeLock = null;
-          btn.classList.remove('active');
-          showToast('Автоблокировка экрана возвращена');
-          return;
-        }
         if (!('wakeLock' in navigator)) {
-          showToast('Wake Lock не поддерживается браузером');
+          if (!silent) showToast('Wake Lock не поддерживается браузером');
+          wantWakeLock = false;
           return;
         }
         try {
           wakeLock = await navigator.wakeLock.request('screen');
           btn.classList.add('active');
-          showToast('Экран не будет гаснуть');
+          if (!silent) showToast('Экран не будет гаснуть');
           wakeLock.addEventListener('release', () => {
             wakeLock = null;
-            btn.classList.remove('active');
+            if (!wantWakeLock) btn.classList.remove('active');
           });
         } catch (e) {
-          showToast('Не удалось удержать экран');
+          if (!silent) showToast('Не удалось удержать экран');
         }
+      }
+
+      async function toggleWakeLock() {
+        const btn = document.getElementById('btnWakeLock');
+        if (wantWakeLock || wakeLock) {
+          wantWakeLock = false;
+          if (wakeLock) {
+            try { await wakeLock.release(); } catch (e) {}
+            wakeLock = null;
+          }
+          btn.classList.remove('active');
+          showToast('Автоблокировка экрана возвращена');
+          return;
+        }
+        wantWakeLock = true;
+        await acquireWakeLock(false);
+      }
+
+      // Auto-start stopwatch when user begins checking warmup or strength sets
+      function autoStartSessionIfIdle() {
+        if (state.sessionRunning || state.sessionAccumulatedSec > 0) return;
+        let initialSec = 0;
+        if (state.startTimeAnchorDate === todayIso()) {
+          const now = new Date();
+          const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+          const startSec = parseStartMinutes(state.startTime) * 60;
+          let diff = nowSec - startSec;
+          if (diff < -43200) diff += 86400;
+          if (diff >= 60 && diff <= 10800) initialSec = diff;
+        } else {
+          state.startTime = getNowClock();
+          state.startTimeAnchorDate = todayIso();
+          savePrefs();
+        }
+        state.sessionAccumulatedSec = initialSec;
+        state.sessionStartedAt = Date.now();
+        state.sessionRunning = true;
+        saveDraft();
+        ensureSessionTicker();
+        renderTimeline();
+      }
+
+      function resetSessionStopwatch() {
+        state.sessionRunning = false;
+        state.sessionStartedAt = null;
+        state.sessionAccumulatedSec = 0;
+        state.limitExtraMin = 0;
+        state.cutoffWarnedTrim = false;
+        state.cutoffWarnedStop = false;
+        state.cutoffDismissedLevel = 0;
+        saveDraft();
+        ensureSessionTicker();
+        updateSessionClockUI();
+        renderTimeline();
+        refreshSaveDuration(false);
+        showToast('Секундомер сброшен');
+      }
+
+      // Rebuild lastWeights from history so edits/deletions stay reflected in next workout
+      function recomputeLastWeightsFromHistory() {
+        const rebuilt = {};
+        // history is newest-first; iterate oldest-to-newest so latest wins
+        for (let i = history.length - 1; i >= 0; i--) {
+          const h = normalizeHistoryEntry(history[i]);
+          (h.exercises || []).forEach(ex => {
+            const vid = ex.variantId;
+            if (!vid || !Array.isArray(ex.details) || !ex.details.length) return;
+            const v = ALL_VARIANTS[vid];
+            const weights = ex.details.map(d => d.w);
+            const reps = ex.details.map(d => d.r);
+            const bestW = v && v.isCounterweight ? Math.min(...weights) : Math.max(...weights);
+            const allHitTop = v
+              ? (ex.details.length >= 3 && reps.every(r => r >= v.maxRep) && h.feel === 'ok')
+              : false;
+            rebuilt[vid] = {
+              w: bestW,
+              r: reps.join('/'),
+              lastRep: reps[reps.length - 1] || (v ? v.defaultReps : 10),
+              readyUp: allHitTop
+            };
+          });
+        }
+        lastWeights = rebuilt;
+        safeWrite(KEYS.weights, lastWeights);
       }
 
       // Modal Helpers
@@ -2743,6 +3184,16 @@
         if (!document.querySelector('.modal-backdrop.open')) {
           document.body.classList.remove('modal-open');
         }
+      }
+
+      function openConfirmModal({ title, text, okLabel = 'Подтвердить', danger = false, onConfirm }) {
+        document.getElementById('confirmModalTitle').textContent = title || 'Подтверждение';
+        document.getElementById('confirmModalText').textContent = text || '';
+        const okBtn = document.getElementById('confirmOkBtn');
+        okBtn.textContent = okLabel;
+        okBtn.className = 'btn-block' + (danger ? ' danger' : '');
+        confirmActionCallback = onConfirm || null;
+        openModal('confirmModal');
       }
 
       function openGuideModal(title, subtitle, guide, options = {}) {
@@ -2986,7 +3437,35 @@
       function renderStrengthPacingUI(pacing) {
         const metricsEl = document.getElementById('strengthPacingMetrics');
         const adviceEl = document.getElementById('strengthPacingAdvice');
+        const dotEl = document.getElementById('pacingDot');
+        const sumEl = document.getElementById('pacingSummaryText');
+        const detailsEl = document.getElementById('pacingDetails');
+        const chevronEl = document.getElementById('pacingChevron');
+        const toggleBtn = document.getElementById('btnPacingToggle');
         if (!metricsEl || !adviceEl) return;
+
+        // Compact 1-line summary in header of Pacing Card
+        if (dotEl && sumEl) {
+          dotEl.className = 'pacing-dot' + (pacing.level === 'trim' ? ' trim' : (pacing.level === 'stop' ? ' stop' : (pacing.level === 'done' ? ' done' : '')));
+          if (pacing.level === 'done') {
+            sumEl.textContent = `Все ${pacing.stats.totalSets} подх. готовы · Пора на кардио`;
+          } else if (pacing.level === 'stop') {
+            sumEl.textContent = `Дедлайн ${pacing.cutoffClock} наступил · Скипайте на кардио`;
+          } else if (pacing.level === 'trim') {
+            sumEl.textContent = `До ${pacing.cutoffClock} (${pacing.availStrengthMin}м) · Дефицит ~${Math.max(1, pacing.deficitMin)}м`;
+          } else if (pacing.elapsedSec === 0) {
+            sumEl.textContent = `Силовая до ${pacing.cutoffClock} · ~${pacing.stats.estRemMin}м (${pacing.stats.remSets} подх.)`;
+          } else {
+            sumEl.textContent = `До ${pacing.cutoffClock} · Осталось ~${pacing.stats.estRemMin}м · В графике`;
+          }
+        }
+
+        const shouldExpand = pacingManuallyExpanded || pacing.level === 'trim' || pacing.level === 'stop' || pacing.level === 'done';
+        if (detailsEl && chevronEl && toggleBtn) {
+          detailsEl.classList.toggle('open', shouldExpand);
+          toggleBtn.setAttribute('aria-expanded', shouldExpand ? 'true' : 'false');
+          chevronEl.textContent = shouldExpand ? 'Свернуть ▴' : 'Подробнее ▾';
+        }
 
         const availLbl = pacing.elapsedSec === 0
           ? `лимит ${pacing.strengthCutoffMin} мин`
@@ -3020,7 +3499,7 @@
         `;
 
         const goBtn = document.getElementById('btnPacingGoCardio');
-        if (goBtn) goBtn.addEventListener('click', () => switchTab('cardio'));
+        if (goBtn) goBtn.addEventListener('click', () => switchTab('cardio', { scrollTop: true }));
         const extBtn = document.getElementById('btnPacingExtend10');
         if (extBtn) extBtn.addEventListener('click', extendLimitBy10);
       }
@@ -3077,8 +3556,20 @@
         }
       }
 
-      function switchTab(tab) {
+      function switchTab(tab, opts = {}) {
+        // Save current tab scroll position before leaving
+        if (state.activeTab) {
+          tabScrollY[state.activeTab] = window.scrollY || 0;
+        }
         state.activeTab = tab;
+        // Close topbar quick drawer if open
+        const drawer = document.getElementById('topbarDrawer');
+        const chip = document.getElementById('planChipBtn');
+        if (drawer && chip) {
+          drawer.classList.remove('open');
+          chip.classList.remove('open');
+          chip.setAttribute('aria-expanded', 'false');
+        }
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
         if (tab === 'cardio') {
@@ -3086,7 +3577,8 @@
           refreshSaveDuration(false);
         }
         updateSessionClockUI();
-        window.scrollTo({ top: 0, behavior: 'instant' });
+        const targetY = opts.scrollTop ? 0 : (tabScrollY[tab] || 0);
+        window.scrollTo({ top: targetY, behavior: 'instant' });
       }
 
       function extendLimitBy10() {
@@ -3106,14 +3598,19 @@
         const effSec = getEffectiveElapsedForLimitSec();
         const pacing = computeStrengthPacing();
 
-        document.getElementById('sessionClock').textContent = fmtMMSS(sec);
+        document.getElementById('sessionClock').textContent = fmtMMSS(sec > 0 ? sec : effSec);
         const btn = document.getElementById('sessionToggleBtn');
         btn.textContent = state.sessionRunning ? 'Пауза' : 'Старт';
         btn.classList.toggle('running', state.sessionRunning);
 
+        const resetBtn = document.getElementById('sessionResetBtn');
+        if (resetBtn) {
+          resetBtn.classList.toggle('visible', sec > 0 || state.sessionRunning);
+        }
+
         // Show strength cutoff in top pill while strength sets remain, else show total target
         if (pacing.stats.remSets > 0 && state.activeTab !== 'cardio') {
-          document.getElementById('sessionLimitLabel').textContent = `/ ${pacing.strengthCutoffMin}м сил.`;
+          document.getElementById('sessionLimitLabel').textContent = `/ ${pacing.strengthCutoffMin}м`;
         } else {
           document.getElementById('sessionLimitLabel').textContent = `/ ${pacing.effectiveTotal}м`;
         }
@@ -3246,12 +3743,12 @@
           return `
             <div class="check-item">
               <button class="check-box ${checked ? 'checked' : ''}" type="button" data-warmup="${item.id}" aria-label="Отметить">${checked ? '✓' : ''}</button>
-              <div class="check-text ${checked ? 'done' : ''}" style="flex:1;">
+              <div class="check-text ${checked ? 'done' : ''}" style="flex:1;min-width:0;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
                   <strong style="font-size:13px;color:var(--blue);">${item.rel}</strong>
-                  <div style="display:flex;gap:5px;align-items:center;">
+                  <div style="display:flex;gap:6px;align-items:center;">
                     <span class="badge badge-muted">${item.vol}</span>
-                    <button class="btn-sm blue" type="button" data-warmup-guide="${item.id}" style="padding:3px 7px;font-size:11px;">📖 Техника</button>
+                    <button class="btn-sm btn-xs blue" type="button" data-warmup-guide="${item.id}">📖 Техника</button>
                   </div>
                 </div>
                 <div style="font-size:14px;margin-top:4px;">${item.title}</div>
@@ -3263,9 +3760,12 @@
         el.querySelectorAll('[data-warmup]').forEach(btn => {
           btn.addEventListener('click', () => {
             const id = btn.dataset.warmup;
-            state.warmupDone[id] = !state.warmupDone[id];
+            const next = !state.warmupDone[id];
+            state.warmupDone[id] = next;
+            if (next) autoStartSessionIfIdle();
             saveDraft();
             renderWarmup();
+            updateSessionClockUI();
           });
         });
 
@@ -3279,7 +3779,9 @@
         });
       }
 
-      // Render Strength Pairs
+      // Render Strength Pairs (with visual pair grouping, tap-to-cycle RIR, in-place toggles)
+      const RIR_CYCLE = [2, 3, 4, 1, 0];
+
       function renderStrength() {
         const container = document.getElementById('strengthContainer');
         const base = parseStartMinutes(state.startTime);
@@ -3289,8 +3791,8 @@
           const pMode = getPairMode(state.plan, pair.pairIndex);
           const clockRange = `${addMinsToClock(base, pair.relStart)}–${addMinsToClock(base, pair.relEnd)}`;
           const modeHint = pMode === 'pair'
-            ? 'Чередуйте 1 → 2 → 1 → 2 · между блоками 90с'
-            : '3 подхода первого, затем 3 второго · отдых по типу нагрузки';
+            ? 'Чередуйте 1 → 2 · между блоками 90с'
+            : '3 подхода первого, затем 3 второго';
 
           const cardsHtml = pair.exercises.map(ex => {
             const v = getVariant(ex);
@@ -3302,7 +3804,7 @@
 
             const rule = REST_RULES[v.loadType] || REST_RULES.heavy;
             const modeRule = pMode === 'seq' ? rule.seq : rule.pair;
-            const restLabelText = pMode === 'seq' ? 'По очереди' : 'В паре';
+            const restModeName = pMode === 'seq' ? 'По очереди' : 'В паре';
 
             const selectorHtml = ex.variants.length > 1
               ? `<select class="variant-select" data-slot="${ex.slotId}">
@@ -3310,39 +3812,39 @@
                 </select>`
               : `<div style="font-weight:700;font-size:15px;margin-bottom:6px;">${ex.slotNum}. ${v.name}</div>`;
 
+            const progressText = v.isCounterweight
+              ? 'Можно уменьшить противовес на 2,5–5 кг: в прошлый раз все подходы закрыты на верхней границе при отличном самочувствии.'
+              : 'Можно прибавить +1–2 кг (или +1 плитку): в прошлый раз все подходы закрыты на верхней границе при отличном самочувствии.';
+
             const setsHtml = sets.map((s, idx) => `
               <div class="set-row">
                 <div class="set-num">#${idx + 1}</div>
-                <input class="num-in" type="number" step="0.5" min="0" inputmode="decimal" value="${s.w}" data-vid="${v.id}" data-idx="${idx}" data-field="w" />
-                <input class="num-in" type="number" step="1" min="0" inputmode="numeric" value="${s.r}" data-vid="${v.id}" data-idx="${idx}" data-field="r" />
-                <input class="num-in" type="number" step="1" min="0" max="10" inputmode="numeric" value="${s.rir}" data-vid="${v.id}" data-idx="${idx}" data-field="rir" />
-                <button class="check-box ${s.done ? 'checked' : ''}" type="button" data-vid="${v.id}" data-idx="${idx}" data-pair="${pair.pairIndex}" data-toggle-set="1" style="margin:0 auto;">${s.done ? '✓' : ''}</button>
+                <input class="num-in" type="number" step="0.5" min="0" inputmode="decimal" value="${s.w}" data-vid="${v.id}" data-idx="${idx}" data-field="w" aria-label="Вес подход ${idx + 1}" />
+                <input class="num-in" type="number" step="1" min="0" inputmode="numeric" value="${s.r}" data-vid="${v.id}" data-idx="${idx}" data-field="r" aria-label="${repColLabel} подход ${idx + 1}" />
+                <button class="rir-btn" type="button" data-rir-cycle="${v.id}:${idx}" title="Нажмите для смены RIR" aria-label="RIR подход ${idx + 1}">${s.rir}</button>
+                <button class="check-box ${s.done ? 'checked' : ''}" type="button" data-vid="${v.id}" data-idx="${idx}" data-pair="${pair.pairIndex}" data-toggle-set="1" aria-label="Отметить подход ${idx + 1}">${s.done ? '✓' : ''}</button>
               </div>
             `).join('');
 
             return `
-              <div class="card">
+              <div class="card" data-ex-card="${v.id}">
                 ${selectorHtml}
-                <div class="ex-toolbar">
-                  <div class="ex-meta" style="margin-bottom:0;">
-                    <span class="badge badge-accent">${v.badge}</span>
-                    <span class="badge badge-blue">3 × ${v.targetReps}</span>
-                    <span class="badge badge-muted">${rule.shortLabel}</span>
-                    ${prev ? `<span class="badge badge-amber">Прошлый: ${prev.w} кг</span>` : `<span class="badge badge-muted">Старт: ${v.startWeight}</span>`}
-                  </div>
-                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                    <button class="rest-rec-btn" type="button" data-rec-rest="${modeRule.sec}" data-rec-label="${restLabelText} · ${rule.shortLabel} (${modeRule.range})" title="${modeRule.hint}">⏱ Отдых: ${modeRule.range}</button>
-                    <button class="btn-sm blue" type="button" data-guide-vid="${v.id}">📖 Техника</button>
-                    <button class="btn-sm ${allDone ? 'primary' : ''}" type="button" data-check-all="${v.id}">${allDone ? '✓ Все' : '✓ Все 3'}</button>
-                  </div>
+                <div class="ex-meta">
+                  <span class="badge badge-blue">3 × ${v.targetReps}</span>
+                  <span class="badge badge-muted">${rule.shortLabel}</span>
+                  ${prev ? `<span class="badge badge-amber">Прошлый: ${prev.w} кг</span>` : `<span class="badge badge-muted">Старт: ${v.startWeight}</span>`}
+                  ${ex.variants.length === 1 ? `<span class="badge badge-accent">${v.badge}</span>` : ''}
                 </div>
-                <div class="ex-note">${v.note}${v.loadType === 'unilateral' ? ' <strong>(Между сторонами: 0–15с)</strong>' : ''}</div>
-                <div class="progression-tip" style="display:${showUpTip ? 'block' : 'none'};">
-                  Можно прибавить +1–2 кг (или +1 плитку): в прошлый раз все подходы закрыты на верхней границе при отличном самочувствии.
+                <div class="ex-actions-row">
+                  <button class="rest-rec-btn" type="button" data-rec-rest="${modeRule.sec}" data-rec-label="${restModeName} · ${rule.shortLabel} (${modeRule.range})" title="${modeRule.hint}">⏱ ${modeRule.range}</button>
+                  <button class="btn-sm blue" type="button" data-guide-vid="${v.id}">📖 Техника</button>
+                  <button class="btn-sm ${allDone ? 'primary' : ''}" type="button" data-check-all="${v.id}" style="margin-left:auto;">${allDone ? '✓ Все' : '✓ Все 3'}</button>
                 </div>
+                <div class="ex-note">${v.note}${v.loadType === 'unilateral' ? ' <strong>(0–15с между сторонами)</strong>' : ''}</div>
+                <div class="progression-tip" style="display:${showUpTip ? 'block' : 'none'};">${progressText}</div>
                 <div class="sets-grid">
                   <div class="set-row">
-                    <div class="set-head">Сет</div>
+                    <div class="set-head">#</div>
                     <div class="set-head">Вес (кг)</div>
                     <div class="set-head">${repColLabel}</div>
                     <div class="set-head">RIR</div>
@@ -3355,20 +3857,22 @@
           }).join('');
 
           return `
-            <div class="pair-banner">
-              <div class="pair-banner-top">
-                <div class="pair-title">${pair.label}</div>
-                <span class="badge badge-blue">${clockRange}</span>
-              </div>
-              <div class="pair-banner-bottom">
-                <span class="muted" style="font-size:12px;">${modeHint}</span>
-                <div class="pair-mode-seg" role="group" aria-label="Формат выполнения блока">
-                  <button type="button" class="${pMode === 'pair' ? 'active' : ''}" data-pair-mode="${pair.pairIndex}:pair">В паре</button>
-                  <button type="button" class="${pMode === 'seq' ? 'active' : ''}" data-pair-mode="${pair.pairIndex}:seq">По очереди</button>
+            <div class="pair-group">
+              <div class="pair-banner">
+                <div class="pair-banner-top">
+                  <div class="pair-title">${pair.label}</div>
+                  <span class="badge badge-blue">${clockRange}</span>
+                </div>
+                <div class="pair-banner-bottom">
+                  <span class="muted" style="font-size:12px;">${modeHint}</span>
+                  <div class="pair-mode-seg" role="group" aria-label="Формат выполнения блока">
+                    <button type="button" class="${pMode === 'pair' ? 'active' : ''}" data-pair-mode="${pair.pairIndex}:pair">В паре</button>
+                    <button type="button" class="${pMode === 'seq' ? 'active' : ''}" data-pair-mode="${pair.pairIndex}:seq">По очереди</button>
+                  </div>
                 </div>
               </div>
+              ${cardsHtml}
             </div>
-            ${cardsHtml}
           `;
         }).join('');
 
@@ -3415,7 +3919,26 @@
           });
         });
 
-        // Bind "check all 3" buttons
+        // Helper to sync a card's check-all button and checkboxes in-place (no DOM rebuild)
+        const syncCardCheckState = (vid) => {
+          const sets = state.sets[vid];
+          if (!sets) return;
+          const allDone = sets.every(s => s.done);
+          const allBtn = container.querySelector(`[data-check-all="${vid}"]`);
+          if (allBtn) {
+            allBtn.classList.toggle('primary', allDone);
+            allBtn.textContent = allDone ? '✓ Все' : '✓ Все 3';
+          }
+          sets.forEach((s, i) => {
+            const cb = container.querySelector(`[data-toggle-set="1"][data-vid="${vid}"][data-idx="${i}"]`);
+            if (cb) {
+              cb.classList.toggle('checked', !!s.done);
+              cb.textContent = s.done ? '✓' : '';
+            }
+          });
+        };
+
+        // Bind "check all 3" buttons (in-place update)
         container.querySelectorAll('[data-check-all]').forEach(btn => {
           btn.addEventListener('click', () => {
             const vid = btn.dataset.checkAll;
@@ -3423,14 +3946,18 @@
             if (!sets) return;
             const nextState = !sets.every(s => s.done);
             sets.forEach(s => { s.done = nextState; });
+            if (nextState) autoStartSessionIfIdle();
             saveDraft();
-            renderStrength();
+            syncCardCheckState(vid);
             updateSessionClockUI();
           });
         });
 
-        // Bind numeric inputs
+        // Bind numeric inputs with auto-select on focus
         container.querySelectorAll('.num-in').forEach(inp => {
+          inp.addEventListener('focus', () => {
+            setTimeout(() => { try { inp.select(); } catch (e) {} }, 0);
+          });
           inp.addEventListener('input', () => {
             const { vid, idx, field } = inp.dataset;
             if (!state.sets[vid]) return;
@@ -3439,7 +3966,22 @@
           });
         });
 
-        // Bind set checkmarks + context-aware auto rest timer trigger
+        // Bind tap-to-cycle RIR buttons (no keyboard needed)
+        container.querySelectorAll('[data-rir-cycle]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [vid, idxStr] = btn.dataset.rirCycle.split(':');
+            const idx = Number(idxStr);
+            if (!state.sets[vid] || !state.sets[vid][idx]) return;
+            const curVal = parseInt(state.sets[vid][idx].rir, 10);
+            const curPos = RIR_CYCLE.indexOf(isNaN(curVal) ? 2 : curVal);
+            const nextVal = RIR_CYCLE[(curPos + 1) % RIR_CYCLE.length];
+            state.sets[vid][idx].rir = nextVal;
+            btn.textContent = String(nextVal);
+            saveDraft();
+          });
+        });
+
+        // Bind set checkmarks + context-aware auto rest timer trigger (in-place DOM update)
         container.querySelectorAll('[data-toggle-set]').forEach(btn => {
           btn.addEventListener('click', () => {
             const vid = btn.dataset.vid;
@@ -3447,8 +3989,9 @@
             const pairIdx = Number(btn.dataset.pair);
             const cur = state.sets[vid][idx];
             cur.done = !cur.done;
+            if (cur.done) autoStartSessionIfIdle();
             saveDraft();
-            renderStrength();
+            syncCardCheckState(vid);
             updateSessionClockUI();
 
             if (cur.done) {
@@ -3480,29 +4023,60 @@
         });
       }
 
-      // Rest / Quick Timer
+      // Timestamp-based Rest / Quick Timer (accurate even after screen sleep)
+      function hideRestBar() {
+        clearInterval(restInterval);
+        clearTimeout(restAutoHideTimer);
+        restInterval = null;
+        restEndAt = 0;
+        restLeft = 0;
+        document.getElementById('restBar').classList.add('hidden');
+        document.body.classList.remove('rest-active');
+      }
+
+      function syncRestTimer() {
+        if (!restEndAt) return;
+        const left = Math.ceil((restEndAt - Date.now()) / 1000);
+        restLeft = Math.max(0, left);
+        document.getElementById('restClock').textContent = fmtMMSS(restLeft);
+        if (left <= 0) {
+          clearInterval(restInterval);
+          restInterval = null;
+          restEndAt = 0;
+          beep(960, 0.16, 2);
+          document.getElementById('restLabel').textContent = `${restLabelText} — готово!`;
+          clearTimeout(restAutoHideTimer);
+          restAutoHideTimer = setTimeout(() => {
+            if (!restEndAt) hideRestBar();
+          }, 3500);
+        }
+      }
+
       function startRestTimer(seconds, label = 'Отдых') {
         clearInterval(restInterval);
-        restLeft = seconds;
+        clearTimeout(restAutoHideTimer);
+        restLabelText = label;
+        restLeft = Math.max(1, seconds);
+        restEndAt = Date.now() + restLeft * 1000;
         document.getElementById('restLabel').textContent = label;
         document.getElementById('restClock').textContent = fmtMMSS(restLeft);
         document.getElementById('restBar').classList.remove('hidden');
+        document.body.classList.add('rest-active');
 
-        restInterval = setInterval(() => {
-          restLeft -= 1;
-          document.getElementById('restClock').textContent = fmtMMSS(restLeft);
-          if (restLeft <= 0) {
-            clearInterval(restInterval);
-            beep(960, 0.16, 2);
-            document.getElementById('restLabel').textContent = `${label} — готово!`;
-            setTimeout(() => {
-              if (restLeft <= 0) document.getElementById('restBar').classList.add('hidden');
-            }, 3500);
-          }
-        }, 1000);
+        restInterval = setInterval(syncRestTimer, 250);
       }
 
-      // Cardio
+      function adjustRestTimer(deltaSec) {
+        if (!restEndAt) {
+          if (deltaSec > 0) startRestTimer(deltaSec, restLabelText || 'Отдых');
+          return;
+        }
+        const minEnd = Date.now() + 5000;
+        restEndAt = Math.max(minEnd, restEndAt + deltaSec * 1000);
+        syncRestTimer();
+      }
+
+      // Cardio (timestamp-based, handles background sleep cleanly)
       function getIntervalTotalMin() {
         const rounds = Number(document.getElementById('ivRounds').value || 5);
         const work = Number(document.getElementById('ivWork').value || 45);
@@ -3561,11 +4135,13 @@
           cardioTimeline = buildCardioTimeline();
           cardioIdx = 0;
           cardioPhaseLeft = cardioTimeline[0].sec;
+          cardioPhaseEndAt = 0;
           updateCardioDisplay();
         }
 
         if (!breathRunning) {
           breathTotalLeft = (isWeekend ? 3 : 5) * 60;
+          breathEndAt = 0;
           document.getElementById('breathTotalLeft').textContent = fmtMMSS(breathTotalLeft);
         }
         document.getElementById('breathSubtitle').textContent = `Сидя, только носом · вдох 4с → выдох ${state.exhaleSec}с`;
@@ -3580,47 +4156,66 @@
         document.getElementById('cardioSubInfo').textContent = cur.sub;
       }
 
+      function syncCardioTimer() {
+        if (!cardioRunning || !cardioPhaseEndAt) return;
+        const now = Date.now();
+        let phaseChanged = false;
+        while (now >= cardioPhaseEndAt) {
+          const overshootMs = now - cardioPhaseEndAt;
+          cardioIdx += 1;
+          if (cardioIdx >= cardioTimeline.length) {
+            clearInterval(cardioInterval);
+            cardioInterval = null;
+            cardioRunning = false;
+            cardioPhaseEndAt = 0;
+            cardioPhaseLeft = 0;
+            document.getElementById('btnCardioStart').textContent = '▶ Старт';
+            beep(980, 0.2, 3);
+            document.getElementById('cardioPhaseLabel').textContent = 'Кардио завершено!';
+            document.getElementById('cardioDigits').textContent = '00:00';
+            showToast('Кардио завершено — переходим к дыханию');
+            return;
+          }
+          cardioPhaseEndAt = now + cardioTimeline[cardioIdx].sec * 1000 - overshootMs;
+          phaseChanged = true;
+        }
+        if (phaseChanged) beep(880, 0.16, 2);
+        cardioPhaseLeft = Math.max(0, Math.ceil((cardioPhaseEndAt - now) / 1000));
+        updateCardioDisplay();
+      }
+
       function toggleCardio() {
         const btn = document.getElementById('btnCardioStart');
         if (cardioRunning) {
+          syncCardioTimer();
           clearInterval(cardioInterval);
+          cardioInterval = null;
           cardioRunning = false;
+          cardioPhaseEndAt = 0;
           btn.textContent = '▶ Продолжить';
           return;
         }
-        if (!cardioTimeline.length) {
+        if (!cardioTimeline.length || cardioIdx >= cardioTimeline.length) {
           cardioTimeline = buildCardioTimeline();
           cardioIdx = 0;
           cardioPhaseLeft = cardioTimeline[0].sec;
         }
+        if (cardioPhaseLeft <= 0) cardioPhaseLeft = cardioTimeline[cardioIdx].sec;
         cardioRunning = true;
+        cardioPhaseEndAt = Date.now() + cardioPhaseLeft * 1000;
         btn.textContent = '⏸ Пауза';
         beep(660, 0.12, 1);
+        updateCardioDisplay();
 
-        cardioInterval = setInterval(() => {
-          cardioPhaseLeft -= 1;
-          if (cardioPhaseLeft <= 0) {
-            cardioIdx += 1;
-            if (cardioIdx >= cardioTimeline.length) {
-              clearInterval(cardioInterval);
-              cardioRunning = false;
-              btn.textContent = '▶ Старт';
-              beep(980, 0.2, 3);
-              document.getElementById('cardioPhaseLabel').textContent = 'Кардио завершено!';
-              document.getElementById('cardioDigits').textContent = '00:00';
-              showToast('Кардио завершено — переходим к дыханию');
-              return;
-            }
-            cardioPhaseLeft = cardioTimeline[cardioIdx].sec;
-            beep(880, 0.16, 2);
-          }
-          updateCardioDisplay();
-        }, 1000);
+        clearInterval(cardioInterval);
+        cardioInterval = setInterval(syncCardioTimer, 250);
       }
 
       function resetCardio() {
         clearInterval(cardioInterval);
+        cardioInterval = null;
         cardioRunning = false;
+        cardioPhaseEndAt = 0;
         document.getElementById('btnCardioStart').textContent = '▶ Старт';
         cardioTimeline = buildCardioTimeline();
         cardioIdx = 0;
@@ -3628,7 +4223,7 @@
         updateCardioDisplay();
       }
 
-      // Breathing Pacer
+      // Timestamp-based Breathing Pacer
       function updateBreathVisual() {
         const circle = document.getElementById('breathCircle');
         const cue = document.getElementById('breathCue');
@@ -3646,11 +4241,44 @@
         document.getElementById('breathTotalLeft').textContent = fmtMMSS(breathTotalLeft);
       }
 
+      function syncBreathTimer() {
+        if (!breathRunning || !breathEndAt) return;
+        const now = Date.now();
+        const remSec = Math.ceil((breathEndAt - now) / 1000);
+        if (remSec <= 0) {
+          clearInterval(breathInterval);
+          breathInterval = null;
+          breathRunning = false;
+          breathEndAt = 0;
+          breathTotalLeft = 0;
+          document.getElementById('btnBreathStart').textContent = '▶ Старт дыхания';
+          beep(520, 0.22, 2);
+          showToast('Дыхание завершено');
+          updateBreathVisual();
+          return;
+        }
+        breathTotalLeft = remSec;
+        const elapsedSec = Math.max(0, Math.floor((now - breathStartAt) / 1000));
+        const cycleLen = 4 + state.exhaleSec;
+        const pos = elapsedSec % cycleLen;
+        if (pos < 4) {
+          breathPhase = 'inhale';
+          breathPhaseLeft = 4 - pos;
+        } else {
+          breathPhase = 'exhale';
+          breathPhaseLeft = cycleLen - pos;
+        }
+        updateBreathVisual();
+      }
+
       function toggleBreathing() {
         const btn = document.getElementById('btnBreathStart');
         if (breathRunning) {
+          syncBreathTimer();
           clearInterval(breathInterval);
+          breathInterval = null;
           breathRunning = false;
+          breathEndAt = 0;
           btn.textContent = '▶ Продолжить';
           updateBreathVisual();
           return;
@@ -3659,41 +4287,22 @@
           breathTotalLeft = (state.mode === 'weekend' ? 3 : 5) * 60;
         }
         breathRunning = true;
+        breathStartAt = Date.now();
+        breathEndAt = breathStartAt + breathTotalLeft * 1000;
         breathPhase = 'inhale';
         breathPhaseLeft = 4;
         btn.textContent = '⏸ Пауза';
         updateBreathVisual();
 
-        breathInterval = setInterval(() => {
-          breathTotalLeft -= 1;
-          breathPhaseLeft -= 1;
-
-          if (breathTotalLeft <= 0) {
-            clearInterval(breathInterval);
-            breathRunning = false;
-            btn.textContent = '▶ Старт дыхания';
-            beep(520, 0.22, 2);
-            showToast('Дыхание завершено');
-            updateBreathVisual();
-            return;
-          }
-
-          if (breathPhaseLeft <= 0) {
-            if (breathPhase === 'inhale') {
-              breathPhase = 'exhale';
-              breathPhaseLeft = state.exhaleSec;
-            } else {
-              breathPhase = 'inhale';
-              breathPhaseLeft = 4;
-            }
-          }
-          updateBreathVisual();
-        }, 1000);
+        clearInterval(breathInterval);
+        breathInterval = setInterval(syncBreathTimer, 250);
       }
 
       function resetBreathing() {
         clearInterval(breathInterval);
+        breathInterval = null;
         breathRunning = false;
+        breathEndAt = 0;
         document.getElementById('btnBreathStart').textContent = '▶ Старт дыхания';
         breathTotalLeft = (state.mode === 'weekend' ? 3 : 5) * 60;
         breathPhase = 'inhale';
@@ -3702,25 +4311,8 @@
       }
 
       // Save Workout to History
-      function saveSession() {
+      function commitSaveSession(includeAllDefaults) {
         const pairs = PLANS[state.plan];
-        let anyChecked = false;
-        pairs.forEach(pair => {
-          pair.exercises.forEach(ex => {
-            const v = getVariant(ex);
-            const sets = getSetsForVariant(v);
-            if (sets.some(s => s.done)) anyChecked = true;
-          });
-        });
-
-        let includeAllDefaults = false;
-        if (!anyChecked) {
-          includeAllDefaults = confirm(
-            'Не отмечен галочкой (✓) ни один подход. Сохранить все упражнения текущего плана с указанными значениями?'
-          );
-          if (!includeAllDefaults) return;
-        }
-
         const loggedExercises = [];
         pairs.forEach(pair => {
           pair.exercises.forEach(ex => {
@@ -3735,11 +4327,13 @@
               }));
               const weights = details.map(d => d.w);
               const reps = details.map(d => d.r);
-              const maxW = weights.length ? Math.max(...weights) : v.defaultWeight;
+              const bestW = weights.length
+                ? (v.isCounterweight ? Math.min(...weights) : Math.max(...weights))
+                : v.defaultWeight;
               const allHitTop = details.length >= 3 && reps.every(r => r >= v.maxRep) && state.feel === 'ok';
 
               lastWeights[v.id] = {
-                w: maxW,
+                w: bestW,
                 r: reps.join('/'),
                 lastRep: reps[reps.length - 1] || v.defaultReps,
                 readyUp: allHitTop
@@ -3790,6 +4384,8 @@
         state.cutoffDismissedLevel = 0;
         state.startTimeAnchorDate = null;
         manualDurationOverride = false;
+        pacingManuallyExpanded = false;
+        hideRestBar();
         ensureSessionTicker();
 
         document.getElementById('sessionNotes').value = '';
@@ -3802,6 +4398,29 @@
         refreshSaveDuration(true);
         renderHistory();
         showToast(`Тренировка сохранена (${durationMin} мин)`);
+      }
+
+      function saveSession() {
+        const pairs = PLANS[state.plan];
+        let anyChecked = false;
+        pairs.forEach(pair => {
+          pair.exercises.forEach(ex => {
+            const v = getVariant(ex);
+            const sets = getSetsForVariant(v);
+            if (sets.some(s => s.done)) anyChecked = true;
+          });
+        });
+
+        if (!anyChecked) {
+          openConfirmModal({
+            title: 'Сохранить без отметок?',
+            text: 'Не отмечен галочкой (✓) ни один подход. Сохранить все упражнения текущего плана с указанными значениями?',
+            okLabel: 'Сохранить все',
+            onConfirm: () => commitSaveSession(true)
+          });
+          return;
+        }
+        commitSaveSession(false);
       }
 
       // History Rendering, Detailed View & Editing
@@ -3845,12 +4464,20 @@
         list.querySelectorAll('[data-hist-del]').forEach(btn => {
           btn.addEventListener('click', () => {
             const id = Number(btn.dataset.histDel);
-            if (confirm('Удалить эту тренировку из истории?')) {
-              history = history.filter(item => item.id !== id);
-              safeWrite(KEYS.history, history);
-              renderHistory();
-              showToast('Запись удалена');
-            }
+            openConfirmModal({
+              title: 'Удалить тренировку?',
+              text: 'Запись будет удалена из истории на этом устройстве, а прошлые веса пересчитаются по оставшимся тренировкам.',
+              okLabel: 'Удалить',
+              danger: true,
+              onConfirm: () => {
+                history = history.filter(item => item.id !== id);
+                safeWrite(KEYS.history, history);
+                recomputeLastWeightsFromHistory();
+                renderHistory();
+                renderStrength();
+                showToast('Запись удалена');
+              }
+            });
           });
         });
       }
@@ -3986,7 +4613,7 @@
               <div class="edit-ex-box">
                 <div class="row-flex" style="margin-bottom:6px;">
                   <strong style="font-size:13px;flex:1;">${escapeHtml(ex.name)}</strong>
-                  <button class="btn-sm danger" type="button" data-del-ex="${exIdx}" style="padding:3px 7px;">✕</button>
+                  <button class="btn-sm btn-xs danger" type="button" data-del-ex="${exIdx}">✕</button>
                 </div>
                 <div class="edit-set-row" style="margin-top:0;">
                   <div class="set-head">#</div>
@@ -4001,7 +4628,7 @@
                     <input class="num-in" type="number" step="0.5" min="0" value="${s.w}" data-ex="${exIdx}" data-s="${sIdx}" data-f="w" />
                     <input class="num-in" type="number" step="1" min="0" value="${s.r}" data-ex="${exIdx}" data-s="${sIdx}" data-f="r" />
                     <input class="num-in" type="number" step="1" min="0" max="10" value="${s.rir}" data-ex="${exIdx}" data-s="${sIdx}" data-f="rir" />
-                    <button class="btn-sm danger" type="button" data-del-set="${exIdx}:${sIdx}" style="padding:4px 0;">×</button>
+                    <button class="btn-sm danger" type="button" data-del-set="${exIdx}:${sIdx}" style="padding:0;min-height:40px;width:36px;">×</button>
                   </div>
                 `).join('')}
                 <button class="btn-sm" type="button" data-add-set="${exIdx}" style="margin-top:8px;">+ Подход</button>
@@ -4010,10 +4637,10 @@
           </div>
 
           <div class="row-flex" style="margin-bottom:12px;">
-            <select id="editAddExSelect" class="select-in" style="flex:1;">
+            <select id="editAddExSelect" class="select-in" style="flex:1;min-width:0;">
               ${allOptions}
             </select>
-            <button id="btnEditAddEx" class="btn-sm blue" type="button">+ Добавить</button>
+            <button id="btnEditAddEx" class="btn-sm blue" type="button" style="min-height:40px;">+ Добавить</button>
           </div>
 
           <button id="btnSaveHistoryEdit" class="btn-block" type="button">Сохранить изменения</button>
@@ -4029,6 +4656,12 @@
           d.feel = document.getElementById('editFeel').value;
           d.notes = document.getElementById('editNotes').value.trim();
         };
+
+        body.querySelectorAll('.num-in').forEach(inp => {
+          inp.addEventListener('focus', () => {
+            setTimeout(() => { try { inp.select(); } catch (e) {} }, 0);
+          });
+        });
 
         body.querySelectorAll('[data-ex]').forEach(inp => {
           inp.addEventListener('input', () => {
@@ -4098,7 +4731,9 @@
           if (idx !== -1) {
             history[idx] = d;
             safeWrite(KEYS.history, history);
+            recomputeLastWeightsFromHistory();
             renderHistory();
+            renderStrength();
             closeModal('editModal');
             showToast('Изменения сохранены');
           }
@@ -4158,10 +4793,18 @@
       }
 
       function syncTopControls() {
-        document.getElementById('btnPlanA').classList.toggle('active', state.plan === 'A');
-        document.getElementById('btnPlanB').classList.toggle('active', state.plan === 'B');
-        document.getElementById('btnModeEvening').classList.toggle('active', state.mode === 'evening');
-        document.getElementById('btnModeWeekend').classList.toggle('active', state.mode === 'weekend');
+        const planLbl = state.plan === 'B' ? 'Б' : 'А';
+        const modeLbl = state.mode === 'weekend' ? 'Вых.' : 'Вечер';
+        const chipText = document.getElementById('planChipText');
+        if (chipText) chipText.textContent = `${planLbl} · ${modeLbl}`;
+
+        document.querySelectorAll('[data-set-plan]').forEach(b => {
+          b.classList.toggle('active', b.dataset.setPlan === state.plan);
+        });
+        document.querySelectorAll('[data-set-mode]').forEach(b => {
+          b.classList.toggle('active', b.dataset.setMode === state.mode);
+        });
+
         const limSel = document.getElementById('limitSettingSelect');
         if (limSel) limSel.value = state.limitSetting || 'plan';
 
@@ -4182,19 +4825,61 @@
           btn.addEventListener('click', () => switchTab(btn.dataset.tab));
         });
 
-        // Plan & Mode
-        document.getElementById('btnPlanA').addEventListener('click', () => {
-          state.plan = 'A'; savePrefs(); syncTopControls(); renderTimeline(); renderStrength(); updateSessionClockUI(); refreshSaveDuration(false);
+        // Topbar quick plan/mode drawer
+        const planChipBtn = document.getElementById('planChipBtn');
+        const topbarDrawer = document.getElementById('topbarDrawer');
+        if (planChipBtn && topbarDrawer) {
+          planChipBtn.addEventListener('click', () => {
+            const nextOpen = !topbarDrawer.classList.contains('open');
+            topbarDrawer.classList.toggle('open', nextOpen);
+            planChipBtn.classList.toggle('open', nextOpen);
+            planChipBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+          });
+        }
+
+        // Plan & Mode (both Tab 1 card and Topbar drawer)
+        document.querySelectorAll('[data-set-plan]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.plan = btn.dataset.setPlan;
+            savePrefs();
+            syncTopControls();
+            renderTimeline();
+            renderStrength();
+            updateSessionClockUI();
+            refreshSaveDuration(false);
+          });
         });
-        document.getElementById('btnPlanB').addEventListener('click', () => {
-          state.plan = 'B'; savePrefs(); syncTopControls(); renderTimeline(); renderStrength(); updateSessionClockUI(); refreshSaveDuration(false);
+        document.querySelectorAll('[data-set-mode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.mode = btn.dataset.setMode;
+            if (state.mode === 'evening') state.weekendUseZ2 = false;
+            savePrefs();
+            syncTopControls();
+            renderCardioUI();
+            renderTimeline();
+            updateSessionClockUI();
+            refreshSaveDuration(false);
+          });
         });
-        document.getElementById('btnModeEvening').addEventListener('click', () => {
-          state.mode = 'evening'; state.weekendUseZ2 = false; savePrefs(); syncTopControls(); renderCardioUI(); renderTimeline(); updateSessionClockUI(); refreshSaveDuration(false);
-        });
-        document.getElementById('btnModeWeekend').addEventListener('click', () => {
-          state.mode = 'weekend'; savePrefs(); syncTopControls(); renderCardioUI(); renderTimeline(); updateSessionClockUI(); refreshSaveDuration(false);
-        });
+
+        // Flow CTAs between stages
+        const btnWarmupNext = document.getElementById('btnWarmupToStrength');
+        if (btnWarmupNext) {
+          btnWarmupNext.addEventListener('click', () => switchTab('strength', { scrollTop: true }));
+        }
+        const btnStrengthNext = document.getElementById('btnStrengthToCardio');
+        if (btnStrengthNext) {
+          btnStrengthNext.addEventListener('click', () => switchTab('cardio', { scrollTop: true }));
+        }
+
+        // Compact pacing card toggle
+        const btnPacingToggle = document.getElementById('btnPacingToggle');
+        if (btnPacingToggle) {
+          btnPacingToggle.addEventListener('click', () => {
+            pacingManuallyExpanded = !pacingManuallyExpanded;
+            updateSessionClockUI();
+          });
+        }
 
         // Start time
         document.getElementById('startTimeInput').addEventListener('change', (e) => {
@@ -4237,7 +4922,7 @@
           updateSessionClockUI();
           renderTimeline();
         });
-        document.getElementById('btnLimitGoCardio').addEventListener('click', () => switchTab('cardio'));
+        document.getElementById('btnLimitGoCardio').addEventListener('click', () => switchTab('cardio', { scrollTop: true }));
         document.getElementById('btnLimitExtend10').addEventListener('click', extendLimitBy10);
         document.getElementById('btnLimitDismiss').addEventListener('click', () => {
           const pacing = computeStrengthPacing();
@@ -4246,7 +4931,7 @@
           checkStrengthCutoffWarning(pacing);
         });
 
-        // Persistent Timestamp Session Stopwatch
+        // Persistent Timestamp Session Stopwatch + Reset
         document.getElementById('sessionToggleBtn').addEventListener('click', () => {
           if (state.sessionRunning) {
             state.sessionAccumulatedSec = getElapsedSessionSec();
@@ -4264,17 +4949,37 @@
           refreshSaveDuration(false);
         });
 
-        // Recalculate clocks cleanly when returning from sleep / background
+        document.getElementById('sessionResetBtn').addEventListener('click', () => {
+          openConfirmModal({
+            title: 'Сбросить секундомер?',
+            text: 'Текущее время сессии обнулится до 00:00. Отмеченные подходы и веса сохранятся.',
+            okLabel: 'Сбросить',
+            danger: true,
+            onConfirm: resetSessionStopwatch
+          });
+        });
+
+        // Recalculate all timestamp timers & re-acquire Wake Lock when returning from sleep / background
         document.addEventListener('visibilitychange', () => {
           if (!document.hidden) {
             updateSessionClockUI();
             renderTimeline();
             refreshSaveDuration(false);
+            syncRestTimer();
+            syncCardioTimer();
+            syncBreathTimer();
+            if (wantWakeLock && !wakeLock) {
+              acquireWakeLock(true);
+            }
           }
         });
 
         // Save duration manual edit & recalc
-        document.getElementById('saveDurationInput').addEventListener('input', () => {
+        const saveDurInput = document.getElementById('saveDurationInput');
+        saveDurInput.addEventListener('focus', () => {
+          setTimeout(() => { try { saveDurInput.select(); } catch (e) {} }, 0);
+        });
+        saveDurInput.addEventListener('input', () => {
           manualDurationOverride = true;
           document.getElementById('durationSourceHint').textContent = 'Указано вручную (нажмите ↻ для авторасчета)';
         });
@@ -4293,24 +4998,15 @@
           });
         });
 
-        document.getElementById('btnRestSub15').addEventListener('click', () => {
-          restLeft = Math.max(5, restLeft - 15);
-          document.getElementById('restClock').textContent = fmtMMSS(restLeft);
-        });
-        document.getElementById('btnRestAdd15').addEventListener('click', () => {
-          restLeft += 15;
-          document.getElementById('restClock').textContent = fmtMMSS(restLeft);
-        });
-
-        document.getElementById('btnRestStop').addEventListener('click', () => {
-          clearInterval(restInterval);
-          document.getElementById('restBar').classList.add('hidden');
-        });
+        document.getElementById('btnRestSub15').addEventListener('click', () => adjustRestTimer(-15));
+        document.getElementById('btnRestAdd15').addEventListener('click', () => adjustRestTimer(15));
+        document.getElementById('btnRestStop').addEventListener('click', hideRestBar);
 
         document.getElementById('btnResetWarmup').addEventListener('click', () => {
           state.warmupDone = {};
           saveDraft();
           renderWarmup();
+          updateSessionClockUI();
         });
 
         // Cardio controls
@@ -4372,19 +5068,40 @@
           e.target.value = '';
         });
         document.getElementById('btnClearHistory').addEventListener('click', () => {
-          if (confirm('Удалить всю историю тренировок с этого устройства?')) {
-            history = [];
-            safeWrite(KEYS.history, history);
-            renderHistory();
-            showToast('История очищена');
-          }
+          openConfirmModal({
+            title: 'Очистить всю историю?',
+            text: 'Все сохраненные тренировки на этом устройстве будут удалены без возможности восстановления (если нет JSON-бэкапа).',
+            okLabel: 'Очистить',
+            danger: true,
+            onConfirm: () => {
+              history = [];
+              safeWrite(KEYS.history, history);
+              recomputeLastWeightsFromHistory();
+              renderHistory();
+              renderStrength();
+              showToast('История очищена');
+            }
+          });
+        });
+
+        // Confirm modal actions
+        document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+          confirmActionCallback = null;
+          closeModal('confirmModal');
+        });
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+          const cb = confirmActionCallback;
+          confirmActionCallback = null;
+          closeModal('confirmModal');
+          if (typeof cb === 'function') cb();
         });
 
         // Modal close handlers
         [
           ['guideModal', 'guideModalClose'],
           ['detailModal', 'detailModalClose'],
-          ['editModal', 'editModalClose']
+          ['editModal', 'editModalClose'],
+          ['confirmModal', 'confirmModalClose']
         ].forEach(([modalId, closeBtnId]) => {
           const backdrop = document.getElementById(modalId);
           document.getElementById(closeBtnId).addEventListener('click', () => closeModal(modalId));
