@@ -667,16 +667,179 @@
       line-height: 1.4;
     }
 
-    .progression-tip {
-      background: var(--accent-soft);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      color: #a7f3d0;
-      border-radius: 9px;
-      padding: 7px 10px;
+    .prog-card {
+      border-radius: 10px;
+      padding: 9px 11px;
       font-size: 12px;
-      margin-bottom: 8px;
-      display: none;
+      line-height: 1.4;
+      margin-bottom: 9px;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      background: var(--accent-soft);
+      color: #a7f3d0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
+
+    .prog-card.up_reps {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: var(--blue-soft);
+      color: #bae6fd;
+    }
+
+    .prog-card.hold {
+      border-color: rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.5);
+      color: #cbd5e1;
+    }
+
+    .prog-card.deload {
+      border-color: rgba(245, 158, 11, 0.5);
+      background: var(--amber-soft);
+      color: #fde68a;
+    }
+
+    .prog-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .prog-card-title {
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1.3;
+    }
+
+    .prog-card-meta {
+      font-size: 11px;
+      opacity: 0.88;
+      margin-top: 2px;
+    }
+
+    .prog-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge-btn {
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .badge-btn:active { transform: scale(0.96); }
+
+    /* Stats Modal Sparkline & Readiness Bar */
+    .readiness-wrap {
+      margin-bottom: 12px;
+    }
+
+    .readiness-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .readiness-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .readiness-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.35s ease;
+    }
+
+    .spark-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 116px;
+      padding: 18px 6px 6px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .spark-col {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+
+    .spark-val {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .spark-bar {
+      width: 100%;
+      max-width: 34px;
+      min-height: 8px;
+      border-radius: 6px 6px 3px 3px;
+      background: linear-gradient(180deg, var(--blue), rgba(56, 189, 248, 0.45));
+    }
+
+    .spark-bar.ok { background: linear-gradient(180deg, var(--accent), rgba(16, 185, 129, 0.45)); }
+    .spark-bar.mid { background: linear-gradient(180deg, var(--amber), rgba(245, 158, 11, 0.45)); }
+    .spark-bar.stop { background: linear-gradient(180deg, var(--rose), rgba(244, 63, 94, 0.45)); }
+
+    .spark-date {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .prog-summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .prog-summary-item {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid rgba(51, 65, 85, 0.75);
+      border-radius: 10px;
+      padding: 9px 11px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .prog-summary-item:active { transform: scale(0.99); }
+    .prog-summary-item.up_weight { border-color: rgba(16, 185, 129, 0.5); }
+    .prog-summary-item.up_reps { border-color: rgba(56, 189, 248, 0.45); }
+    .prog-summary-item.deload { border-color: rgba(245, 158, 11, 0.5); }
 
     .sets-grid {
       display: flex;
@@ -1655,6 +1818,15 @@
 
     <!-- TAB 4: HISTORY, BACKUP & GUIDE -->
     <section id="tab-history" class="tab-panel">
+      <div class="card" id="progressSummaryCard">
+        <div class="card-header">
+          <h2 class="card-title">Прогресс и рекомендации</h2>
+          <span class="badge badge-blue" id="readyCountBadge">0 готовы</span>
+        </div>
+        <div id="progressSummaryMetrics" class="day-hints" style="margin-top:0;"></div>
+        <div id="progressSummaryList" class="prog-summary-list"></div>
+      </div>
+
       <div class="card">
         <div class="card-header">
           <h2 class="card-title">История тренировок</h2>
@@ -1767,6 +1939,20 @@
           <button id="confirmOkBtn" class="btn-block" type="button">Подтвердить</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Exercise Progression & Statistics -->
+  <div id="statsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="statsModalTitle" class="modal-title">Статистика упражнения</h2>
+          <div id="statsModalSub" class="muted" style="font-size:12px;margin-top:2px;"></div>
+        </div>
+        <button id="statsModalClose" class="modal-close" type="button" aria-label="Закрыть">✕</button>
+      </div>
+      <div id="statsModalBody" class="modal-body"></div>
     </div>
   </div>
 
@@ -2594,13 +2780,40 @@
         suitcase_carry: 'unilateral'
       };
 
-      // Lookup maps for all variants (injecting loadType automatically)
+      const VARIANT_PROGRESSION = {
+        split_squat:         { minRep: 8,  stepKg: 2,   repStep: 1 },
+        step_squat_a:        { minRep: 10, stepKg: 5,   repStep: 1 },
+        incline_db_press:    { minRep: 8,  stepKg: 2,   repStep: 1 },
+        flat_bb_press:       { minRep: 8,  stepKg: 2.5, repStep: 1 },
+        chest_supported_row: { minRep: 10, stepKg: 2.5, repStep: 1 },
+        cable_pull_through:  { minRep: 10, stepKg: 2.5, repStep: 1 },
+        b_stance_rdl:        { minRep: 8,  stepKg: 2,   repStep: 1 },
+        rear_kick:           { minRep: 10, stepKg: 2.5, repStep: 1 },
+        hyperext_glute:      { minRep: 12, stepKg: 2.5, repStep: 1, minSessionsBeforeWeight: 4 },
+        face_pulls:          { minRep: 12, stepKg: 2.5, repStep: 1 },
+        pallof_press:        { minRep: 10, stepKg: 2.5, repStep: 1 },
+        step_squat_b:        { minRep: 10, stepKg: 2.5, repStep: 1 },
+        box_step_up:         { minRep: 10, stepKg: 2,   repStep: 1 },
+        lat_pulldown:        { minRep: 8,  stepKg: 2.5, repStep: 1 },
+        gravitron_pullup:    { minRep: 8,  stepKg: 2.5, repStep: 1 },
+        seated_db_press:     { minRep: 10, stepKg: 2,   repStep: 1 },
+        seated_leg_curl:     { minRep: 10, stepKg: 2.5, repStep: 1 },
+        hyperext_45:         { minRep: 12, stepKg: 2.5, repStep: 1, minSessionsBeforeWeight: 4 },
+        suitcase_carry:      { minRep: 25, stepKg: 2,   repStep: 5 }
+      };
+
+      // Lookup maps for all variants (injecting loadType and progression rules automatically)
       const ALL_VARIANTS = {};
       ['A', 'B'].forEach(planKey => {
         PLANS[planKey].forEach(pair => {
           pair.exercises.forEach(ex => {
             ex.variants.forEach(v => {
+              const pCfg = VARIANT_PROGRESSION[v.id] || {};
               v.loadType = VARIANT_LOAD_TYPES[v.id] || 'heavy';
+              v.minRep = pCfg.minRep !== undefined ? pCfg.minRep : v.defaultReps;
+              v.stepKg = pCfg.stepKg !== undefined ? pCfg.stepKg : 2;
+              v.repStep = pCfg.repStep !== undefined ? pCfg.repStep : 1;
+              v.minSessionsBeforeWeight = pCfg.minSessionsBeforeWeight || 0;
               ALL_VARIANTS[v.id] = { ...v, plan: planKey };
             });
           });
@@ -3171,6 +3384,596 @@
         }
         lastWeights = rebuilt;
         safeWrite(KEYS.weights, lastWeights);
+      }
+
+      // ============================================================
+      // Statistical Progression Engine (Double Progression + RIR)
+      // ============================================================
+      function roundToStep(val, step = 0.5) {
+        const s = step > 0 ? step : 0.5;
+        return Math.round(val / s) * s;
+      }
+
+      function fmtKg(val) {
+        const n = Number(val);
+        if (isNaN(n)) return '0';
+        return Number.isInteger(n) ? String(n) : String(Math.round(n * 10) / 10).replace('.', ',');
+      }
+
+      function daysBetweenIso(fromIso, toIso) {
+        if (!fromIso || !toIso) return 0;
+        const a = new Date(fromIso + 'T00:00:00');
+        const b = new Date(toIso + 'T00:00:00');
+        if (isNaN(a.getTime()) || isNaN(b.getTime())) return 0;
+        return Math.max(0, Math.round((b - a) / 86400000));
+      }
+
+      function formatShortRuDate(dateIso) {
+        if (!dateIso) return '—';
+        const p = String(dateIso).split('-');
+        return p.length === 3 ? `${p[2]}.${p[1]}` : dateIso;
+      }
+
+      function getExerciseHistory(variant) {
+        if (!variant) return [];
+        const today = todayIso();
+        const found = [];
+
+        history.forEach((raw, orderIdx) => {
+          const h = normalizeHistoryEntry(raw);
+          const ex = (h.exercises || []).find(item =>
+            item.variantId === variant.id || (!item.variantId && item.name === variant.name)
+          );
+          if (!ex || !Array.isArray(ex.details) || !ex.details.length) return;
+
+          const details = ex.details.map(d => ({
+            w: parseNumericDefault(d.w, variant.defaultWeight),
+            r: parseNumericDefault(d.r, variant.defaultReps),
+            rir: parseNumericDefault(d.rir, 2)
+          }));
+          const weights = details.map(d => d.w);
+          const reps = details.map(d => d.r);
+          const rirs = details.map(d => d.rir);
+          const workW = variant.isCounterweight ? Math.min(...weights) : Math.max(...weights);
+          const totalReps = reps.reduce((a, b) => a + b, 0);
+          const volume = details.reduce((sum, d) => sum + (d.w > 0 ? d.w * d.r : d.r), 0);
+
+          found.push({
+            id: h.id,
+            orderIdx,
+            dateIso: h.dateIso,
+            date: h.date,
+            feel: h.feel,
+            details,
+            workW,
+            minR: Math.min(...reps),
+            maxR: Math.max(...reps),
+            avgR: totalReps / details.length,
+            totalReps,
+            avgRir: rirs.reduce((a, b) => a + b, 0) / rirs.length,
+            minRir: Math.min(...rirs),
+            setsCount: details.length,
+            repsStr: reps.join('/'),
+            volume,
+            daysAgo: daysBetweenIso(h.dateIso, today)
+          });
+        });
+
+        // Sort newest-first by dateIso, tie-breaking by history order
+        found.sort((a, b) => {
+          if (a.dateIso !== b.dateIso) return a.dateIso < b.dateIso ? 1 : -1;
+          return a.orderIdx - b.orderIdx;
+        });
+
+        return found;
+      }
+
+      function analyzeExerciseProgression(variant) {
+        const sessions = getExerciseHistory(variant);
+        const unitLbl = variant.unit === 'м' ? 'м' : 'повт';
+        const unitShort = variant.unit === 'м' ? ' м' : '';
+        const minRep = variant.minRep !== undefined ? variant.minRep : variant.defaultReps;
+        const maxRep = variant.maxRep !== undefined ? variant.maxRep : variant.defaultReps;
+        const stepKg = variant.stepKg || 2;
+        const repStep = variant.repStep || 1;
+        const hasRepRange = minRep < maxRep;
+
+        if (!sessions.length) {
+          return {
+            status: 'none',
+            sessions: [],
+            readinessPct: 0,
+            headline: '',
+            reason: '',
+            statsLine: '',
+            actionable: false
+          };
+        }
+
+        const latest = sessions[0];
+        const today = todayIso();
+        const latestGlobal = history.length ? normalizeHistoryEntry(history[0]) : null;
+        const latestGlobalDaysAgo = latestGlobal ? daysBetweenIso(latestGlobal.dateIso, today) : 999;
+
+        // Aggregate statistics across history
+        const allWeights = sessions.map(s => s.workW);
+        const bestW = variant.isCounterweight ? Math.min(...allWeights) : Math.max(...allWeights);
+        const firstW = sessions[sessions.length - 1].workW;
+        const weightDelta = variant.isCounterweight ? (firstW - bestW) : (bestW - firstW);
+        const okSessionsCount = sessions.filter(s => s.feel === 'ok').length;
+
+        let sessionsAtWeight = 0;
+        for (const s of sessions) {
+          if (Math.abs(s.workW - latest.workW) < 0.01) sessionsAtWeight += 1;
+          else break;
+        }
+
+        let consecutiveOkTopAtWeight = 0;
+        for (const s of sessions) {
+          if (Math.abs(s.workW - latest.workW) < 0.01 && s.feel === 'ok' && s.setsCount >= 3 && s.minR >= maxRep && s.avgRir >= 2) {
+            consecutiveOkTopAtWeight += 1;
+          } else {
+            break;
+          }
+        }
+
+        // Check plateau: >=3 consecutive ok sessions at same weight with no totalReps growth
+        const isPlateau = sessionsAtWeight >= 3
+          && sessions[0].feel === 'ok'
+          && sessions[1].feel === 'ok'
+          && sessions[2].feel === 'ok'
+          && sessions[0].totalReps <= sessions[1].totalReps
+          && sessions[1].totalReps <= sessions[2].totalReps;
+
+        const feelIcon = latest.feel === 'ok' ? '🟢' : (latest.feel === 'mid' ? '🟡' : '🔴');
+        const statsLine = `Посл.: ${fmtKg(latest.workW)} кг (${latest.repsStr}${unitShort}) · RIR ${latest.avgRir.toFixed(1)} · ${feelIcon} · сессий: ${sessions.length}`;
+
+        // Compute readiness percentage toward next weight step
+        let readinessPct = 20;
+        if (latest.feel === 'stop') {
+          readinessPct = 10;
+        } else if (latest.workW === 0 && variant.minSessionsBeforeWeight && okSessionsCount < variant.minSessionsBeforeWeight) {
+          readinessPct = Math.min(95, Math.round((okSessionsCount / variant.minSessionsBeforeWeight) * 100));
+        } else if (hasRepRange) {
+          const span = Math.max(1, maxRep - minRep);
+          const repRatio = Math.max(0, Math.min(1, (latest.minR - minRep) / span));
+          const setFactor = Math.min(1, latest.setsCount / 3);
+          const rirFactor = latest.avgRir >= 2 ? 1 : (latest.avgRir >= 1 ? 0.7 : 0.4);
+          const feelFactor = latest.feel === 'ok' ? 1 : 0.75;
+          readinessPct = Math.round(repRatio * 80 * setFactor * rirFactor * feelFactor + 20 * setFactor * rirFactor);
+        } else {
+          const req = latest.avgRir >= 3.5 ? 1 : 2;
+          readinessPct = Math.min(100, Math.round((consecutiveOkTopAtWeight / req) * 100));
+          if (readinessPct === 0 && latest.setsCount >= 3 && latest.minR >= maxRep) readinessPct = 50;
+        }
+
+        let status = 'hold';
+        let headline = '';
+        let reason = '';
+        let targetWeight = latest.workW;
+        let targetReps = Math.max(minRep, Math.min(maxRep, Math.round(latest.avgR)));
+        let targetRir = 2;
+        let actionable = false;
+        let applyLabel = '';
+
+        // 1. Safety Deload after discomfort (exercise or very recent global session)
+        const globalDiscomfort = latestGlobal && latestGlobal.feel === 'stop' && latestGlobalDaysAgo <= 10;
+        if (latest.feel === 'stop' || globalDiscomfort) {
+          status = 'deload';
+          if (latest.workW > 0) {
+            if (variant.isCounterweight) {
+              targetWeight = roundToStep(latest.workW + stepKg, 0.5);
+            } else {
+              const reduced = Math.max(0, latest.workW * 0.85);
+              targetWeight = Math.max(0, roundToStep(reduced, stepKg));
+              if (targetWeight >= latest.workW) targetWeight = Math.max(0, roundToStep(latest.workW - stepKg, 0.5));
+            }
+          } else {
+            targetWeight = 0;
+          }
+          targetReps = minRep;
+          targetRir = 3;
+          actionable = true;
+          headline = `Мягкий возврат: ${fmtKg(targetWeight)} кг × ${targetReps}${unitShort}`;
+          reason = latest.feel === 'stop'
+            ? 'В прошлый раз отмечен дискомфорт — лучше мягко снизить нагрузку (~15%) и поработать с запасом RIR 3.'
+            : 'В последней тренировке отмечен дискомфорт — рекомендуется мягкий восстановительный вес с запасом RIR 3.';
+          applyLabel = `🛡 Применить (${fmtKg(targetWeight)} кг × ${targetReps})`;
+        }
+        // 2. Too close to failure (RIR 0 or avgRir < 1)
+        else if (latest.minRir === 0 || latest.avgRir < 1) {
+          status = 'deload';
+          const dropNeeded = latest.minR < minRep && latest.workW > 0;
+          if (dropNeeded) {
+            targetWeight = variant.isCounterweight
+              ? roundToStep(latest.workW + stepKg, 0.5)
+              : Math.max(0, roundToStep(latest.workW - stepKg, 0.5));
+          } else {
+            targetWeight = latest.workW;
+          }
+          targetReps = minRep;
+          targetRir = 2;
+          actionable = true;
+          headline = dropNeeded
+            ? `Снизить шаг для техники: ${fmtKg(targetWeight)} кг × ${targetReps}${unitShort}`
+            : `Закрепить ${fmtKg(targetWeight)} кг без отказа`;
+          reason = `Прошлая сессия была слишком близко к отказу (ср. RIR ${latest.avgRir.toFixed(1)}) — восстановите ровный запас RIR 2–3.`;
+          applyLabel = `🛡 Подставить (${fmtKg(targetWeight)} кг × ${targetReps})`;
+        }
+        // 3. Long break >= 21 days
+        else if (latest.daysAgo >= 21) {
+          status = 'hold';
+          if (latest.daysAgo >= 35 && latest.workW > 0) {
+            targetWeight = variant.isCounterweight
+              ? roundToStep(latest.workW + stepKg, 0.5)
+              : Math.max(0, roundToStep(latest.workW - stepKg, 0.5));
+          } else {
+            targetWeight = latest.workW;
+          }
+          targetReps = minRep;
+          targetRir = 3;
+          actionable = true;
+          headline = `Возврат после паузы (${latest.daysAgo} дн.): ${fmtKg(targetWeight)} кг × ${targetReps}${unitShort}`;
+          reason = 'После перерыва сначала верните привычный ритм и технику (RIR 3), затем продолжим рост нагрузки.';
+          applyLabel = `↺ Подставить (${fmtKg(targetWeight)} кг × ${targetReps})`;
+        }
+        // 4. Bodyweight adaptation gate (e.g. Hyperextension 45° first 4 clean sessions at 0 kg)
+        else if (latest.workW === 0 && variant.minSessionsBeforeWeight && okSessionsCount < variant.minSessionsBeforeWeight) {
+          status = 'hold';
+          targetWeight = 0;
+          targetReps = maxRep;
+          targetRir = 2;
+          actionable = false;
+          headline = `Адаптация с собственным весом (${okSessionsCount}/${variant.minSessionsBeforeWeight} сессий)`;
+          reason = `Выполните еще ${variant.minSessionsBeforeWeight - okSessionsCount} ровн. сессии на 0 кг с четкой техникой, затем приложение предложит легкий блин (+${fmtKg(stepKg)} кг).`;
+        }
+        // 5. Weight Increase Ready!
+        else if (
+          latest.feel === 'ok'
+          && latest.setsCount >= 3
+          && latest.minR >= maxRep
+          && (
+            latest.avgRir >= 4
+            || (latest.avgRir >= 2 && (hasRepRange || consecutiveOkTopAtWeight >= 2 || latest.avgRir >= 3.5))
+          )
+        ) {
+          if (variant.isCounterweight && latest.workW <= 0) {
+            status = 'hold';
+            readinessPct = 100;
+            headline = 'Противовес уже 0 кг — отличная база';
+            reason = 'Все 3 подхода закрыты на верхней границе с нулевым противовесом. Можно переходить на классические подтягивания.';
+          } else {
+            status = 'up_weight';
+            readinessPct = 100;
+            targetWeight = variant.isCounterweight
+              ? Math.max(0, roundToStep(latest.workW - stepKg, 0.5))
+              : roundToStep(latest.workW + stepKg, 0.5);
+            targetReps = minRep;
+            targetRir = 2;
+            actionable = true;
+            const fastNote = latest.avgRir >= 4 ? `Большой запас (RIR ${latest.avgRir.toFixed(1)})` : `Все 3 подхода закрыты на ${maxRep}${unitShort} (RIR ${latest.avgRir.toFixed(1)})`;
+            headline = variant.isCounterweight
+              ? `Уменьшить противовес: ${fmtKg(latest.workW)} → ${fmtKg(targetWeight)} кг (3×${targetReps})`
+              : `Увеличить вес: ${fmtKg(latest.workW)} → ${fmtKg(targetWeight)} кг (3×${targetReps}${unitShort})`;
+            reason = `${fastNote} при отличном самочувствии.${hasRepRange ? ` Возвращаем цель к нижней границе (${minRep}${unitShort}) для плавной прогрессии.` : ''}`;
+            applyLabel = `⚡ Применить (${fmtKg(targetWeight)} кг × ${targetReps})`;
+          }
+        }
+        // 6. Rep / Distance Step Ready (Double Progression)
+        else if (latest.feel === 'ok' && latest.setsCount >= 3 && latest.avgRir >= 2 && hasRepRange && latest.minR < maxRep) {
+          status = 'up_reps';
+          targetWeight = latest.workW;
+          targetReps = Math.min(maxRep, Math.max(minRep, latest.minR + repStep));
+          targetRir = 2;
+          actionable = true;
+          headline = variant.unit === 'м'
+            ? `Увеличить дистанцию: ${fmtKg(targetWeight)} кг × ${targetReps} м`
+            : `Добавить повторы: ${fmtKg(targetWeight)} кг × ${targetReps} (цель до ${maxRep})`;
+          reason = `Прошлый раз ${latest.repsStr}${unitShort} при RIR ${latest.avgRir.toFixed(1)} — поднимите все 3 подхода до ${maxRep}${unitShort}, затем прибавим вес (+${fmtKg(stepKg)} кг).`;
+          applyLabel = `↑ Подставить (${fmtKg(targetWeight)} кг × ${targetReps})`;
+        }
+        // 7. Incomplete sets (< 3)
+        else if (latest.feel === 'ok' && latest.setsCount < 3) {
+          status = 'hold';
+          targetWeight = latest.workW;
+          targetReps = Math.max(minRep, latest.minR);
+          targetRir = 2;
+          actionable = false;
+          headline = `Закрыть полные 3 подхода на ${fmtKg(latest.workW)} кг`;
+          reason = `В прошлый раз выполнено ${latest.setsCount} из 3 подходов — сначала закройте полный объем 3×${targetReps}${unitShort}.`;
+        }
+        // 8. Fatigue or tight RIR (1..1.9)
+        else if (latest.feel === 'mid' || latest.avgRir < 2) {
+          status = 'hold';
+          targetWeight = latest.workW;
+          targetReps = Math.max(minRep, Math.round(latest.avgR));
+          targetRir = 2;
+          actionable = false;
+          headline = `Закрепить ${fmtKg(latest.workW)} кг × ${targetReps}${unitShort}`;
+          reason = latest.feel === 'mid'
+            ? 'Прошлая сессия прошла на фоне усталости — повторите вес до уверенного 🟢 самочувствия.'
+            : `Средний запас был ниже целевого (RIR ${latest.avgRir.toFixed(1)}) — закрепите вес до уверенных RIR 2–3.`;
+        }
+        // 9. Plateau detection (3+ sessions at same weight without rep growth)
+        else if (isPlateau) {
+          status = 'hold';
+          targetWeight = latest.workW;
+          targetReps = Math.min(maxRep, latest.maxR + repStep);
+          targetRir = 2;
+          actionable = latest.maxR < maxRep;
+          headline = `Плато (${sessionsAtWeight} сессии на ${fmtKg(latest.workW)} кг)`;
+          reason = latest.maxR < maxRep
+            ? `Попробуйте добавить +${repStep} ${unitLbl} (до ${targetReps}${unitShort}) хотя бы в первых подходах или смените вариант упражнения в новом цикле.`
+            : 'Стабильный результат 3 сессии подряд — при хорошем тонусе можно перейти к резервному варианту на следующий цикл.';
+          if (actionable) applyLabel = `↑ Попробовать (${fmtKg(targetWeight)} кг × ${targetReps})`;
+        }
+        // 10. Fixed-rep 1 of 2 clean sessions at weight
+        else {
+          status = 'hold';
+          targetWeight = latest.workW;
+          targetReps = maxRep;
+          targetRir = 2;
+          actionable = false;
+          headline = `Закрепление ${fmtKg(latest.workW)} кг (${Math.max(1, consecutiveOkTopAtWeight)}/2 ровных сессий)`;
+          reason = `Еще 1 уверенная сессия 3×${maxRep}${unitShort} с RIR 2–3 и 🟢 самочувствием — и предложим шаг ${variant.isCounterweight ? '−' : '+'}${fmtKg(stepKg)} кг.`;
+        }
+
+        return {
+          status,
+          sessions,
+          latest,
+          bestW,
+          firstW,
+          weightDelta,
+          sessionsAtWeight,
+          okSessionsCount,
+          readinessPct: Math.max(0, Math.min(100, readinessPct)),
+          headline,
+          reason,
+          statsLine,
+          targetWeight,
+          targetReps,
+          targetRir,
+          actionable,
+          applyLabel
+        };
+      }
+
+      function isProgressionApplied(vid, targetW, targetR) {
+        const sets = state.sets[vid];
+        if (!Array.isArray(sets) || !sets.length) return false;
+        const unchecked = sets.filter(s => !s.done);
+        const list = unchecked.length ? unchecked : sets;
+        return list.every(s =>
+          Math.abs(parseNumericDefault(s.w, -1) - targetW) < 0.01
+          && Math.abs(parseNumericDefault(s.r, -1) - targetR) < 0.01
+        );
+      }
+
+      function applyProgressionTarget(vid, targetW, targetR, targetRir = 2) {
+        const v = ALL_VARIANTS[vid];
+        if (!v) return;
+        const sets = getSetsForVariant(v);
+        const hasUnchecked = sets.some(s => !s.done);
+        sets.forEach(s => {
+          if (!hasUnchecked || !s.done) {
+            s.w = targetW;
+            s.r = targetR;
+            s.rir = targetRir;
+          }
+        });
+        saveDraft();
+        renderStrength();
+        const u = v.unit === 'м' ? ' м' : '';
+        showToast(`Подставлено: ${fmtKg(targetW)} кг × ${targetR}${u} (RIR ${targetRir})`);
+      }
+
+      function openExerciseStatsModal(vid) {
+        const v = ALL_VARIANTS[vid];
+        if (!v) return;
+        const prog = analyzeExerciseProgression(v);
+        const unitShort = v.unit === 'м' ? ' м' : '';
+        const feelMap = { ok: '🟢', mid: '🟡', stop: '🔴' };
+
+        document.getElementById('statsModalTitle').textContent = v.name;
+        document.getElementById('statsModalSub').textContent = `План ${v.plan} · Цель: 3 × ${v.targetReps} · Шаг веса: ${v.isCounterweight ? '−' : '+'}${fmtKg(v.stepKg)} кг`;
+
+        const body = document.getElementById('statsModalBody');
+        if (!prog.sessions.length) {
+          body.innerHTML = `
+            <div class="guide-section">
+              <h3>Пока нет статистики</h3>
+              <div class="muted" style="font-size:13px;">Сохраните первую тренировку с этим упражнением — приложение начнет отслеживать динамику весов, повторов и RIR и подсказывать безопасный шаг вверх.</div>
+            </div>
+          `;
+          openModal('statsModal');
+          return;
+        }
+
+        // Sparkline (last 8 sessions, oldest -> newest)
+        const chartSessions = prog.sessions.slice(0, 8).reverse();
+        const useRepsChart = chartSessions.every(s => s.workW === 0);
+        const chartVals = chartSessions.map(s => useRepsChart ? s.totalReps : s.workW);
+        const maxVal = Math.max(...chartVals, 1);
+        const minVal = Math.min(...chartVals);
+        const sparkHtml = `
+          <div style="font-size:12px;color:var(--text-muted);font-weight:600;margin-bottom:5px;">
+            ${useRepsChart ? 'Динамика суммы повторов (посл. сессии)' : (v.isCounterweight ? 'Динамика противовеса в кг (ниже = сложнее)' : 'Динамика рабочего веса в кг')}
+          </div>
+          <div class="spark-chart">
+            ${chartSessions.map((s, idx) => {
+              const val = chartVals[idx];
+              const pct = maxVal === minVal
+                ? 68
+                : Math.round(24 + ((val - minVal) / Math.max(0.1, maxVal - minVal)) * 72);
+              const barH = Math.max(12, Math.min(72, Math.round(pct * 0.72)));
+              return `
+                <div class="spark-col">
+                  <div class="spark-val">${fmtKg(val)}</div>
+                  <div class="spark-bar ${s.feel}" style="height:${barH}px;"></div>
+                  <div class="spark-date">${formatShortRuDate(s.dateIso)}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        const deltaTxt = prog.sessions.length > 1 && Math.abs(prog.weightDelta) >= 0.1
+          ? (prog.weightDelta > 0
+            ? (v.isCounterweight ? `−${fmtKg(prog.weightDelta)} кг` : `+${fmtKg(prog.weightDelta)} кг`)
+            : (v.isCounterweight ? `+${fmtKg(Math.abs(prog.weightDelta))} кг` : `−${fmtKg(Math.abs(prog.weightDelta))} кг`))
+          : '—';
+
+        const alreadyApplied = prog.actionable && isProgressionApplied(v.id, prog.targetWeight, prog.targetReps);
+        const recCardClass = prog.status === 'up_weight' ? '' : ` ${prog.status}`;
+
+        body.innerHTML = `
+          <div class="day-hints" style="margin-top:0;margin-bottom:12px;">
+            <div class="hint-box">
+              <div class="hint-val">${fmtKg(prog.bestW)} кг</div>
+              <div class="hint-lbl">${v.isCounterweight ? 'Мин. противовес' : 'Лучший вес'}</div>
+            </div>
+            <div class="hint-box">
+              <div class="hint-val" style="color:${prog.weightDelta > 0 ? 'var(--accent)' : 'var(--text)'};">${deltaTxt}</div>
+              <div class="hint-lbl">Сдвиг (${prog.sessions.length} сес.)</div>
+            </div>
+            <div class="hint-box">
+              <div class="hint-val">${prog.latest.avgRir.toFixed(1)}</div>
+              <div class="hint-lbl">Ср. RIR (посл.)</div>
+            </div>
+          </div>
+
+          <div class="readiness-wrap">
+            <div class="readiness-head">
+              <span>Готовность к увеличению веса</span>
+              <span>${prog.readinessPct}%</span>
+            </div>
+            <div class="readiness-track">
+              <div class="readiness-fill" style="width:${prog.readinessPct}%;background:${prog.status === 'deload' ? 'var(--amber)' : (prog.readinessPct >= 100 ? 'var(--accent)' : 'var(--blue)')};"></div>
+            </div>
+          </div>
+
+          <div class="prog-card${recCardClass}" style="margin-bottom:12px;">
+            <div class="prog-card-title">${escapeHtml(prog.headline)}</div>
+            <div>${escapeHtml(prog.reason)}</div>
+            ${prog.actionable ? `
+              <div class="prog-card-actions">
+                <button id="btnStatsApplyProg" class="btn-sm ${alreadyApplied ? '' : 'primary'}" type="button">
+                  ${alreadyApplied ? '✓ Уже подставлено в план' : escapeHtml(prog.applyLabel)}
+                </button>
+              </div>
+            ` : ''}
+          </div>
+
+          ${sparkHtml}
+
+          <div class="guide-section" style="margin-bottom:0;">
+            <h3>История по сессиям</h3>
+            <table class="detail-table">
+              <thead>
+                <tr><th>Дата</th><th>Вес</th><th>${v.unit === 'м' ? 'Метры' : 'Повторы'}</th><th>RIR</th><th>Тонус</th></tr>
+              </thead>
+              <tbody>
+                ${prog.sessions.slice(0, 12).map(s => `
+                  <tr>
+                    <td>${formatShortRuDate(s.dateIso)}</td>
+                    <td><strong>${fmtKg(s.workW)}</strong></td>
+                    <td>${escapeHtml(s.repsStr)}${unitShort}</td>
+                    <td>${s.avgRir.toFixed(1)}</td>
+                    <td>${feelMap[s.feel] || '🟢'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+
+        const applyBtn = document.getElementById('btnStatsApplyProg');
+        if (applyBtn) {
+          applyBtn.addEventListener('click', () => {
+            applyProgressionTarget(v.id, prog.targetWeight, prog.targetReps, prog.targetRir);
+            closeModal('statsModal');
+          });
+        }
+
+        openModal('statsModal');
+      }
+
+      function renderProgressSummary() {
+        const metricsEl = document.getElementById('progressSummaryMetrics');
+        const listEl = document.getElementById('progressSummaryList');
+        const badgeEl = document.getElementById('readyCountBadge');
+        if (!metricsEl || !listEl || !badgeEl) return;
+
+        const today = todayIso();
+        const last30 = history.filter(raw => {
+          const h = normalizeHistoryEntry(raw);
+          return daysBetweenIso(h.dateIso, today) <= 30;
+        }).length;
+
+        // Analyze all variants that have recorded history
+        const analyzed = Object.values(ALL_VARIANTS)
+          .map(v => ({ v, prog: analyzeExerciseProgression(v) }))
+          .filter(x => x.prog.sessions.length > 0);
+
+        const upWeight = analyzed.filter(x => x.prog.status === 'up_weight');
+        const upReps = analyzed.filter(x => x.prog.status === 'up_reps');
+        const deloads = analyzed.filter(x => x.prog.status === 'deload');
+        const readyTotal = upWeight.length + upReps.length;
+
+        badgeEl.textContent = readyTotal > 0 ? `${readyTotal} к росту` : (analyzed.length ? 'Закрепление' : 'Нет данных');
+        badgeEl.className = 'badge ' + (upWeight.length > 0 ? 'badge-accent' : (upReps.length > 0 ? 'badge-blue' : 'badge-muted'));
+
+        metricsEl.innerHTML = `
+          <div class="hint-box">
+            <div class="hint-val">${history.length}</div>
+            <div class="hint-lbl">Всего тренировок</div>
+          </div>
+          <div class="hint-box">
+            <div class="hint-val">${last30}</div>
+            <div class="hint-lbl">За 30 дней</div>
+          </div>
+          <div class="hint-box">
+            <div class="hint-val" style="color:${upWeight.length ? 'var(--accent)' : 'var(--blue)'};">${upWeight.length} / ${upReps.length}</div>
+            <div class="hint-lbl">Вес / Повторы</div>
+          </div>
+        `;
+
+        if (!analyzed.length) {
+          listEl.innerHTML = '<div class="muted" style="font-size:13px;">После сохранения первой тренировки здесь появятся персональные рекомендации по увеличению веса и повторов на основе вашей статистики.</div>';
+          return;
+        }
+
+        const prioritized = [
+          ...upWeight,
+          ...upReps,
+          ...deloads,
+          ...analyzed.filter(x => x.prog.status === 'hold')
+        ].slice(0, 8);
+
+        listEl.innerHTML = prioritized.map(({ v, prog }) => {
+          const tag = prog.status === 'up_weight'
+            ? `<span class="badge badge-accent">⬆ ${fmtKg(prog.targetWeight)} кг</span>`
+            : (prog.status === 'up_reps'
+              ? `<span class="badge badge-blue">↗ ×${prog.targetReps}</span>`
+              : (prog.status === 'deload'
+                ? `<span class="badge badge-amber">🛡 ${fmtKg(prog.targetWeight)} кг</span>`
+                : `<span class="badge badge-muted">${prog.readinessPct}%</span>`));
+
+          return `
+            <button type="button" class="prog-summary-item ${prog.status}" data-open-stats="${v.id}">
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">[${v.plan}] ${escapeHtml(v.name)}</div>
+                <div class="muted" style="font-size:11px;margin-top:2px;">${escapeHtml(prog.headline)}</div>
+              </div>
+              ${tag}
+            </button>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-open-stats]').forEach(btn => {
+          btn.addEventListener('click', () => openExerciseStatsModal(btn.dataset.openStats));
+        });
       }
 
       // Modal Helpers
@@ -3798,7 +4601,7 @@
             const v = getVariant(ex);
             const sets = getSetsForVariant(v);
             const prev = lastWeights[v.id];
-            const showUpTip = prev && prev.readyUp;
+            const prog = analyzeExerciseProgression(v);
             const allDone = sets.every(s => s.done);
             const repColLabel = v.unit === 'м' ? 'Метры' : 'Повт';
 
@@ -3812,9 +4615,36 @@
                 </select>`
               : `<div style="font-weight:700;font-size:15px;margin-bottom:6px;">${ex.slotNum}. ${v.name}</div>`;
 
-            const progressText = v.isCounterweight
-              ? 'Можно уменьшить противовес на 2,5–5 кг: в прошлый раз все подходы закрыты на верхней границе при отличном самочувствии.'
-              : 'Можно прибавить +1–2 кг (или +1 плитку): в прошлый раз все подходы закрыты на верхней границе при отличном самочувствии.';
+            let progCardHtml = '';
+            if (prog.status !== 'none') {
+              const applied = prog.actionable && isProgressionApplied(v.id, prog.targetWeight, prog.targetReps);
+              const cardClass = prog.status === 'up_weight' ? '' : ` ${prog.status}`;
+              const applyBtnClass = applied ? '' : (prog.status === 'up_weight' ? 'primary' : (prog.status === 'up_reps' ? 'blue' : 'amber'));
+              progCardHtml = `
+                <div class="prog-card${cardClass}">
+                  <div class="prog-card-head">
+                    <div style="min-width:0;flex:1;">
+                      <div class="prog-card-title">${escapeHtml(prog.headline)}</div>
+                      <div class="prog-card-meta">${escapeHtml(prog.statsLine)}</div>
+                    </div>
+                  </div>
+                  <div class="prog-card-actions">
+                    ${prog.actionable ? `
+                      <button class="btn-sm btn-xs ${applyBtnClass}" type="button" data-apply-prog="${v.id}" data-tw="${prog.targetWeight}" data-tr="${prog.targetReps}" data-trir="${prog.targetRir}">
+                        ${applied ? '✓ Применено' : escapeHtml(prog.applyLabel)}
+                      </button>
+                    ` : ''}
+                    <button class="btn-sm btn-xs" type="button" data-stats-vid="${v.id}" style="margin-left:auto;">📊 Статистика (${prog.readinessPct}%)</button>
+                  </div>
+                </div>
+              `;
+            } else if (prev && prev.readyUp) {
+              // Fallback for legacy weights-only backup without history entries
+              const fallbackText = v.isCounterweight
+                ? `Можно уменьшить противовес на ${fmtKg(v.stepKg)} кг: в прошлый раз все подходы закрыты на верхней границе.`
+                : `Можно прибавить +${fmtKg(v.stepKg)} кг: в прошлый раз все подходы закрыты на верхней границе.`;
+              progCardHtml = `<div class="prog-card"><div class="prog-card-title">${fallbackText}</div></div>`;
+            }
 
             const setsHtml = sets.map((s, idx) => `
               <div class="set-row">
@@ -3832,7 +4662,9 @@
                 <div class="ex-meta">
                   <span class="badge badge-blue">3 × ${v.targetReps}</span>
                   <span class="badge badge-muted">${rule.shortLabel}</span>
-                  ${prev ? `<span class="badge badge-amber">Прошлый: ${prev.w} кг</span>` : `<span class="badge badge-muted">Старт: ${v.startWeight}</span>`}
+                  ${prev
+                    ? `<button type="button" class="badge badge-amber badge-btn" data-stats-vid="${v.id}" title="Открыть статистику упражнения">📊 Прошлый: ${fmtKg(prev.w)} кг</button>`
+                    : `<span class="badge badge-muted">Старт: ${v.startWeight}</span>`}
                   ${ex.variants.length === 1 ? `<span class="badge badge-accent">${v.badge}</span>` : ''}
                 </div>
                 <div class="ex-actions-row">
@@ -3841,7 +4673,7 @@
                   <button class="btn-sm ${allDone ? 'primary' : ''}" type="button" data-check-all="${v.id}" style="margin-left:auto;">${allDone ? '✓ Все' : '✓ Все 3'}</button>
                 </div>
                 <div class="ex-note">${v.note}${v.loadType === 'unilateral' ? ' <strong>(0–15с между сторонами)</strong>' : ''}</div>
-                <div class="progression-tip" style="display:${showUpTip ? 'block' : 'none'};">${progressText}</div>
+                ${progCardHtml}
                 <div class="sets-grid">
                   <div class="set-row">
                     <div class="set-head">#</div>
@@ -3902,6 +4734,23 @@
             renderStrength();
             updateSessionClockUI();
           });
+        });
+
+        // Bind 1-tap progression apply buttons
+        container.querySelectorAll('[data-apply-prog]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            applyProgressionTarget(
+              btn.dataset.applyProg,
+              Number(btn.dataset.tw),
+              Number(btn.dataset.tr),
+              Number(btn.dataset.trir || 2)
+            );
+          });
+        });
+
+        // Bind exercise statistics modal buttons
+        container.querySelectorAll('[data-stats-vid]').forEach(btn => {
+          btn.addEventListener('click', () => openExerciseStatsModal(btn.dataset.statsVid));
         });
 
         // Bind technique guide buttons
@@ -4425,6 +5274,7 @@
 
       // History Rendering, Detailed View & Editing
       function renderHistory() {
+        renderProgressSummary();
         const list = document.getElementById('historyList');
         document.getElementById('historyCountBadge').textContent = `${history.length} записей`;
         if (!history.length) {
@@ -5101,7 +5951,8 @@
           ['guideModal', 'guideModalClose'],
           ['detailModal', 'detailModalClose'],
           ['editModal', 'editModalClose'],
-          ['confirmModal', 'confirmModalClose']
+          ['confirmModal', 'confirmModalClose'],
+          ['statsModal', 'statsModalClose']
         ].forEach(([modalId, closeBtnId]) => {
           const backdrop = document.getElementById(modalId);
           document.getElementById(closeBtnId).addEventListener('click', () => closeModal(modalId));
